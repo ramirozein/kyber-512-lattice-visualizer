@@ -1,4 +1,5 @@
 import { Injectable, ElementRef, NgZone } from '@angular/core';
+import { LabelLayout } from '../entities/label-sprite';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
@@ -14,8 +15,9 @@ export class SceneService {
   private camera!: THREE.PerspectiveCamera;
   private renderer!: THREE.WebGLRenderer;
   private controls!: OrbitControls;
+  private readonly labels = new LabelLayout();
+  private readonly viewport = new THREE.Vector2();
   private animationId: number | null = null;
-  private clock = new THREE.Clock();
   private animationCallbacks: ((delta: number, elapsed: number) => void)[] = [];
 
   constructor(private ngZone: NgZone) {}
@@ -26,8 +28,7 @@ export class SceneService {
     this.scene.background = new THREE.Color(0x000a14);
 
     this.camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 2000);
-    this.camera.position.set(0, 200, 400);
-    this.camera.lookAt(0, 50, 0);
+
 
     this.renderer = new THREE.WebGLRenderer({
       canvas: canvas.nativeElement,
@@ -36,6 +37,7 @@ export class SceneService {
     });
     this.renderer.setSize(width, height);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.transmissionResolutionScale = 0.5;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -45,19 +47,30 @@ export class SceneService {
     this.controls.minDistance = 50;
     this.controls.maxDistance = 800;
 
+    this.resetView();
     this.setupLighting();
     this.startAnimationLoop();
   }
 
+  resetView(): void {
+    const target = new THREE.Vector3(-5, 48, 12);
+    const distance = Math.max(420, 490 / this.camera.aspect);
+    this.controls.maxDistance = Math.max(800, distance * 1.5);
+    this.controls.target.copy(target);
+    this.camera.position.set(0.28, 0.85, 1).normalize().multiplyScalar(distance).add(target);
+    this.controls.update();
+  }
+
   private setupLighting(): void {
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.1);
+    const ambientLight = new THREE.HemisphereLight(0xf0f6ff, 0x697a92, 1.45);
     this.scene.add(ambientLight);
 
-    const mainLight = new THREE.DirectionalLight(0xffffff, 0.8);
+    const mainLight = new THREE.DirectionalLight(0xffffff, 2.2);
     mainLight.position.set(100, 200, 100);
     mainLight.castShadow = true;
-    mainLight.shadow.mapSize.width = 2048;
-    mainLight.shadow.mapSize.height = 2048;
+    mainLight.shadow.mapSize.set(1024, 1024);
+    Object.assign(mainLight.shadow.camera, { left: -220, right: 220, top: 220, bottom: -220 });
+    mainLight.shadow.camera.updateProjectionMatrix();
     this.scene.add(mainLight);
 
     const blueLight = new THREE.PointLight(0x00bfff, 0.5, 500);
@@ -71,17 +84,22 @@ export class SceneService {
 
   private startAnimationLoop(): void {
     this.ngZone.runOutsideAngular(() => {
-      const animate = () => {
+      let previous: number | undefined;
+      let elapsed = 0;
+      const animate = (now: number) => {
         this.animationId = requestAnimationFrame(animate);
 
-        const delta = this.clock.getDelta();
-        const elapsed = this.clock.getElapsedTime();
+        const delta = previous === undefined ? 0 : (now - previous) / 1000;
+        previous = now;
+        elapsed += delta;
 
         this.animationCallbacks.forEach((cb) => cb(delta, elapsed));
         this.controls.update();
+        this.renderer.getSize(this.viewport);
+        this.labels.update(this.scene, this.camera, this.viewport.x, this.viewport.y);
         this.renderer.render(this.scene, this.camera);
       };
-      animate();
+      this.animationId = requestAnimationFrame(animate);
     });
   }
 
@@ -132,6 +150,9 @@ export class SceneService {
       cancelAnimationFrame(this.animationId);
     }
     this.animationCallbacks = [];
+    this.scene.traverse(child => {
+      if (child instanceof THREE.DirectionalLight) child.dispose();
+    });
     this.controls.dispose();
     this.renderer.dispose();
   }

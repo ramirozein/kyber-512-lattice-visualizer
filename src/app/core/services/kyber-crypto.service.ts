@@ -178,7 +178,7 @@ export class KyberCryptoService {
 
     // Update state
     this.stateSubject.next({
-      ...this.currentState,
+      ...this.createEmptyState(),
       A,
       s,
       e,

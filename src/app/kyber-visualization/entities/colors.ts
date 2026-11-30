@@ -21,7 +21,10 @@ export function createGlassMaterial(color: THREE.Color, opacity = 0.7): THREE.Me
   return new THREE.MeshPhysicalMaterial({
     color: color,
     transparent: true,
-    opacity: opacity,
+    opacity,
+    emissive: color,
+    emissiveIntensity: 0.18,
+    depthWrite: false,
     metalness: 0.1,
     roughness: 0.1,
     transmission: 0.6,
@@ -41,7 +44,7 @@ export function createEmissiveMaterial(
     color: color,
     emissive: color,
     emissiveIntensity: intensity,
-    metalness: 0.8,
+    metalness: 0.35,
     roughness: 0.2,
   });
 }

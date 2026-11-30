@@ -9,23 +9,20 @@ import {
   inject,
   PLATFORM_ID,
 } from '@angular/core';
-import {CommonModule, isPlatformBrowser} from '@angular/common';
+import {isPlatformBrowser} from '@angular/common';
 import {SceneService} from './services/scene.service';
-import {KyberOrchestrator, KyberState} from './animations/kyber-orchestrator';
+import {idleState, KyberOrchestrator, KyberState} from './animations/kyber-orchestrator';
 import {LogService} from '../services/log.service';
 import {KyberCryptoService} from '../core/services/kyber-crypto.service';
 
-/**
- * Componente principal de visualización 3D de CRYSTALS-Kyber.
- * Renderiza la escena Three.js y proporciona controles de interacción.
- * La visualización está conectada al KyberCryptoService: después de cada
- * fase animada, los coeficientes visuales se sincronizan con los valores
- * criptográficos reales calculados por el servicio.
- */
+import { AnimationCancelled, AnimationTimeline } from './animations/animation-timeline';
+
+type Action = 'keygen' | 'encaps' | 'decaps' | 'demo';
+
 @Component({
   selector: 'app-kyber-visualization',
   standalone: true,
-  imports: [CommonModule],
+  providers: [SceneService, KyberCryptoService],
   template: `
     <div class="visualization-container">
       <canvas #canvas></canvas>
@@ -33,36 +30,43 @@ import {KyberCryptoService} from '../core/services/kyber-crypto.service';
       <div class="overlay">
         <div class="controls">
           <button
-            (click)="runKeyGen()"
-            [disabled]="isRunning()"
+            (click)="run('keygen')"
+            [disabled]="!ready() || isRunning()"
             [class.active]="currentState().phase === 'keygen'"
             class="btn-keygen">
             KeyGen
           </button>
           <button
-            (click)="runEncaps()"
-            [disabled]="isRunning() || !hasKeys()"
+            (click)="run('encaps')"
+            [disabled]="!ready() || isRunning() || !hasKeys()"
             [class.active]="currentState().phase === 'encaps'"
             class="btn-encaps">
             Encaps
           </button>
           <button
-            (click)="runDecaps()"
-            [disabled]="isRunning() || !hasCipher()"
+            (click)="run('decaps')"
+            [disabled]="!ready() || isRunning() || !hasCipher()"
             [class.active]="currentState().phase === 'decaps'"
             class="btn-decaps">
             Decaps
           </button>
-          <button (click)="runFullDemo()" [disabled]="isRunning()" class="btn-demo">
+          <button (click)="run('demo')" [disabled]="!ready() || isRunning()" class="btn-demo">
             Demo Completa
           </button>
+          <button class="btn-reset" (click)="reset()" [disabled]="!ready()">Reiniciar</button>
+        </div>
+
+        <div class="status-panel" [class.mismatch]="currentState().mismatch">
+          <div class="phase">{{ phaseNames[currentState().phase] }}</div>
+          <div class="sub-phase" role="status">{{ currentState().subPhase }}</div>
+          <progress aria-label="Progreso de la fase" max="1" [value]="currentState().progress"></progress>
         </div>
 
         <div class="legend">
           <h3>Elementos</h3>
           <div class="legend-item">
             <span class="color-box matrix-a"></span>
-            <span>A : matriz publica</span>
+            <span>A : matriz pública</span>
           </div>
           <div class="legend-item">
             <span class="color-box secret-s"></span>
@@ -120,32 +124,9 @@ import {KyberCryptoService} from '../core/services/kyber-crypto.service';
       padding: 20px;
     }
 
-    .title {
-      text-align: center;
-      color: white;
-      margin-bottom: 20px;
-      margin-top: 10px;
-    }
-
-    .title h1 {
-      font-family: 'Consolas', 'Monaco', monospace;
-      font-size: 1.8rem;
-      margin: 0;
-      color: #ddd;
-      font-weight: 300;
-      letter-spacing: 3px;
-    }
-
-    .subtitle {
-      font-size: 0.85rem;
-      opacity: 0.5;
-      margin-top: 6px;
-      font-weight: 300;
-    }
-
     .status-panel {
       position: absolute;
-      top: 100px;
+      top: 12px;
       left: 50%;
       transform: translateX(-50%);
       background: rgba(15, 20, 25, 0.85);
@@ -166,33 +147,28 @@ import {KyberCryptoService} from '../core/services/kyber-crypto.service';
     }
 
     .sub-phase {
-      color: #666;
-      font-size: 0.75rem;
+      color: #ddd;
+      font-size: 0.875rem;
       margin-top: 4px;
       font-family: 'Consolas', monospace;
     }
 
-    .progress-bar {
-      display: none;
-    }
-
-    .progress-fill {
-      display: none;
-    }
+    .status-panel progress { width: 100%; height: 6px; accent-color: #44bed1; }
+    .status-panel.mismatch { border-color: #ef6666; }
 
     .controls {
       position: absolute;
-      bottom: 30px;
+      bottom: 12px;
       left: 50%;
       transform: translateX(-50%);
       display: flex;
-      gap: 15px;
+      gap: 6px;
       pointer-events: auto;
     }
 
     .controls button {
       font-family: 'Consolas', 'Monaco', monospace;
-      padding: 12px 24px;
+      padding: 10px 14px;
       font-size: 0.85rem;
       font-weight: 400;
       letter-spacing: 1px;
@@ -297,7 +273,7 @@ import {KyberCryptoService} from '../core/services/kyber-crypto.service';
     .info-panel {
       position: absolute;
       left: 20px;
-      bottom: 100px;
+      top: 12px;
       background: rgba(15, 20, 25, 0.85);
       padding: 12px 16px;
       border-radius: 2px;
@@ -315,198 +291,117 @@ import {KyberCryptoService} from '../core/services/kyber-crypto.service';
     .info-panel strong {
       color: #aaa;
     }
+    @media (max-width: 960px) {
+      .info-panel { top: 105px; left: 8px; }
+      .controls { width: calc(100% - 16px); justify-content: center; flex-wrap: wrap; }
+      .status-panel { width: min(400px, 90%); min-width: 0; padding: 8px; }
+      .legend { right: 8px; padding: 8px; }
+    }
   `],
 })
 export class KyberVisualizationComponent implements AfterViewInit, OnDestroy {
   @ViewChild('canvas') canvasRef!: ElementRef<HTMLCanvasElement>;
 
-  private sceneService = inject(SceneService);
-  private platformId = inject(PLATFORM_ID);
-  private logService = inject(LogService);
-  private cryptoService = inject(KyberCryptoService);
-  private orchestrator!: KyberOrchestrator;
-  private isBrowser = false;
-  private lastLoggedSubPhase = '';
+  private readonly sceneService = inject(SceneService);
+  private readonly platform = inject(PLATFORM_ID);
+  private readonly log = inject(LogService);
+  private readonly crypto = inject(KyberCryptoService);
+  private orchestrator?: KyberOrchestrator;
+  private execution?: AnimationTimeline;
 
-  currentState = signal<KyberState>({
-    phase: 'idle',
-    subPhase: 'Listo para iniciar',
-    progress: 0,
-  });
-
-  isRunning = signal(false);
-  hasKeys = signal(false);
-  hasCipher = signal(false);
+  readonly currentState = signal<KyberState>(idleState);
+  readonly isRunning = signal(false);
+  readonly hasKeys = signal(false);
+  readonly hasCipher = signal(false);
+  readonly ready = signal(false);
+  readonly phaseNames = { idle: 'Inicio', keygen: 'KeyGen', encaps: 'Encaps', decaps: 'Decaps', complete: 'Resultado' };
 
   ngAfterViewInit(): void {
-    this.isBrowser = isPlatformBrowser(this.platformId);
-    if (this.isBrowser) {
-      this.initScene();
+    if (!isPlatformBrowser(this.platform)) return;
+    try {
+      this.sceneService.initialize(this.canvasRef, window.innerWidth, window.innerHeight);
+    } catch {
+      this.currentState.set({ ...idleState, subPhase: 'La escena necesita un navegador con WebGL 2 disponible.' });
+      return;
     }
-  }
-
-  private initScene(): void {
-    if (!this.isBrowser) return;
-
-    const width = window.innerWidth;
-    const height = window.innerHeight;
-
-    this.sceneService.initialize(this.canvasRef, width, height);
-    this.orchestrator = new KyberOrchestrator(this.sceneService.getScene(), 2);
-
-    this.orchestrator.setStateChangeCallback((state) => {
+    const orchestrator = new KyberOrchestrator(this.sceneService.getScene(), state => {
       this.currentState.set(state);
-
-      if (state.subPhase !== this.lastLoggedSubPhase) {
-        this.lastLoggedSubPhase = state.subPhase;
-
-        if (state.progress === 1) {
-          this.logService.success(state.subPhase);
-        } else if (state.phase !== 'idle') {
-          this.logService.info(state.subPhase);
-        }
-      }
-
-      if (state.phase === 'keygen' && state.progress === 1) {
-        this.hasKeys.set(true);
-      }
-      if (state.phase === 'encaps' && state.progress === 1) {
-        this.hasCipher.set(true);
-      }
+      if (state.mismatch) this.log.error(state.subPhase);
+      else if (state.progress === 1) this.log.success(state.subPhase);
+      else if (state.phase !== 'idle') this.log.info(state.subPhase);
     });
-
-    this.sceneService.addAnimationCallback((delta, elapsed) => {
-      this.orchestrator.update(delta, elapsed);
-    });
+    this.orchestrator = orchestrator;
+    this.sceneService.addAnimationCallback((delta, elapsed) => orchestrator.update(delta, elapsed));
+    this.ready.set(true);
   }
 
   @HostListener('window:resize')
   onResize(): void {
-    if (this.isBrowser) {
-      this.sceneService.resize(window.innerWidth, window.innerHeight);
-    }
+    if (this.ready()) this.sceneService.resize(window.innerWidth, window.innerHeight);
   }
 
-  async runKeyGen(): Promise<void> {
+  async run(action: Action): Promise<void> {
+    const scene = this.orchestrator;
+    if (!scene || this.isRunning()) return;
+    if (action === 'encaps' && !this.hasKeys()) return;
+    if (action === 'decaps' && !this.hasCipher()) return;
+    const time = scene.begin();
+    this.execution = time;
     this.isRunning.set(true);
     try {
-      await Promise.all([
-        this.orchestrator.runKeyGen(),
-        this.cryptoService.generateKeys(),
-      ]);
-      const state = this.cryptoService.currentState;
-      this.orchestrator.syncKeyGenCoefficients(
-        state.A.map(row => row.map(p => p.coeffs)),
-        state.s.map(p => p.coeffs),
-        state.t.map(p => p.coeffs)
-      );
-    } catch (e) {
-      if (!(e instanceof Error && e.message === 'Animation aborted')) {
-        console.error('KeyGen error:', e);
+      if (action === 'keygen' || action === 'demo') {
+        this.hasKeys.set(false);
+        this.hasCipher.set(false);
+        await this.crypto.generateKeys();
+        time.check();
+        await scene.keyGen(this.crypto.currentState, time);
+        time.check();
+        this.hasKeys.set(true);
+      }
+      if (action === 'demo') await time.wait(1000);
+      if (action === 'encaps' || action === 'demo') {
+        this.hasCipher.set(false);
+        await this.crypto.encrypt(Math.round(Math.random()));
+        time.check();
+        await scene.encaps(this.crypto.currentState, time);
+        time.check();
+        this.hasCipher.set(true);
+      }
+      if (action === 'demo') await time.wait(1000);
+      if (action === 'decaps' || action === 'demo') {
+        const recovered = await this.crypto.decrypt();
+        time.check();
+        await scene.decaps(this.crypto.currentState.msgBit, recovered, time);
+      }
+    } catch (error) {
+      if (this.execution === time && !(error instanceof AnimationCancelled)) {
+        this.reset();
+        const message = error instanceof Error ? error.message : 'Error durante la reproducción';
+        this.log.error(message);
+        this.currentState.set({ ...idleState, subPhase: message });
       }
     } finally {
-      this.isRunning.set(false);
-    }
-  }
-
-  async runEncaps(): Promise<void> {
-    this.isRunning.set(true);
-    try {
-      const msgBit = Math.round(Math.random()) as 0 | 1;
-      await Promise.all([
-        this.orchestrator.runEncaps(),
-        this.cryptoService.encrypt(msgBit),
-      ]);
-      const state = this.cryptoService.currentState;
-      this.orchestrator.syncEncapsCoefficients(
-        state.u.map(p => p.coeffs),
-        state.v?.coeffs ?? []
-      );
-    } catch (e) {
-      if (!(e instanceof Error && e.message === 'Animation aborted')) {
-        console.error('Encaps error:', e);
+      if (this.execution === time) {
+        this.execution = undefined;
+        this.isRunning.set(false);
       }
-    } finally {
-      this.isRunning.set(false);
-    }
-  }
-
-  async runDecaps(): Promise<void> {
-    this.isRunning.set(true);
-    try {
-      await Promise.all([
-        this.orchestrator.runDecaps(),
-        this.cryptoService.decrypt(),
-      ]);
-    } catch (e) {
-      if (!(e instanceof Error && e.message === 'Animation aborted')) {
-        console.error('Decaps error:', e);
-      }
-    } finally {
-      this.isRunning.set(false);
-    }
-  }
-
-  async runFullDemo(): Promise<void> {
-    this.isRunning.set(true);
-    try {
-      // KeyGen phase
-      await this.orchestrator.runKeyGen();
-      await this.cryptoService.generateKeys();
-      const keyState = this.cryptoService.currentState;
-      this.orchestrator.syncKeyGenCoefficients(
-        keyState.A.map(row => row.map(p => p.coeffs)),
-        keyState.s.map(p => p.coeffs),
-        keyState.t.map(p => p.coeffs)
-      );
-      this.hasKeys.set(true);
-
-      await new Promise<void>(r => setTimeout(r, 1000));
-
-      // Encaps phase
-      const msgBit = Math.round(Math.random()) as 0 | 1;
-      await this.orchestrator.runEncaps();
-      await this.cryptoService.encrypt(msgBit);
-      const encState = this.cryptoService.currentState;
-      this.orchestrator.syncEncapsCoefficients(
-        encState.u.map(p => p.coeffs),
-        encState.v?.coeffs ?? []
-      );
-      this.hasCipher.set(true);
-
-      await new Promise<void>(r => setTimeout(r, 1000));
-
-      // Decaps phase
-      await this.orchestrator.runDecaps();
-      await this.cryptoService.decrypt();
-    } catch (e) {
-      if (!(e instanceof Error && e.message === 'Animation aborted')) {
-        console.error('Full demo error:', e);
-      }
-    } finally {
-      this.isRunning.set(false);
     }
   }
 
   reset(): void {
-    if (!this.isBrowser || !this.orchestrator) return;
-    this.orchestrator.reset();
-    this.cryptoService.reset();
+    this.execution = undefined;
+    this.orchestrator?.reset();
+    if (this.ready()) this.sceneService.resetView();
+    this.crypto.reset();
     this.isRunning.set(false);
     this.hasKeys.set(false);
     this.hasCipher.set(false);
-    this.lastLoggedSubPhase = '';
-    this.logService.info('Escena reiniciada');
-    this.currentState.set({
-      phase: 'idle',
-      subPhase: 'Listo para iniciar',
-      progress: 0,
-    });
+    this.log.info('Escena reiniciada');
   }
 
   ngOnDestroy(): void {
-    if (this.isBrowser) {
-      this.sceneService.dispose();
-    }
+    this.execution = undefined;
+    this.orchestrator?.reset();
+    if (this.ready()) this.sceneService.dispose();
   }
 }

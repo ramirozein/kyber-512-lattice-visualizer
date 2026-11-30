@@ -1,3 +1,4 @@
+import { AnimationTimeline } from '../animations/animation-timeline';
 import * as THREE from 'three';
 import { VectorPolynomial } from './vector-polynomial';
 import { TorusPolynomial } from './torus-polynomial';
@@ -11,11 +12,8 @@ export class CipherCapsule extends THREE.Group {
   private outerSphere!: THREE.Mesh;
   private innerGlow!: THREE.Mesh;
   private particles!: THREE.Points;
-  private vectorU?: VectorPolynomial;
-  private torusV?: TorusPolynomial;
 
   private readonly RADIUS = 40;
-  private isSealed = false;
 
   constructor() {
     super();
@@ -33,6 +31,7 @@ export class CipherCapsule extends THREE.Group {
       metalness: 0.1,
       roughness: 0.1,
       transmission: 0.7,
+      depthWrite: false,
       thickness: 2,
       envMapIntensity: 1,
       clearcoat: 1,
@@ -94,99 +93,25 @@ export class CipherCapsule extends THREE.Group {
   }
 
   /** Inserta el vector u y el toro v dentro de la cápsula */
-  setContent(u: VectorPolynomial, v: TorusPolynomial): void {
-    if (this.vectorU) this.remove(this.vectorU);
-    if (this.torusV) this.remove(this.torusV);
-
-    const scale = 0.5;
-    u.scale.setScalar(scale);
-    v.scale.setScalar(scale);
-
-    u.position.set(-10, 0, 0);
-    v.position.set(15, 0, 0);
-
-    this.vectorU = u;
-    this.torusV = v;
-
-    this.add(u);
-    this.add(v);
+  async pack(u: VectorPolynomial, v: TorusPolynomial, time: AnimationTimeline): Promise<void> {
+    this.attach(u);
+    this.attach(v);
+    await Promise.all([
+      time.move(u, new THREE.Vector3(-16, -4, 0), 1200),
+      time.move(v, new THREE.Vector3(18, 0, 0), 1200),
+      time.tween(1200, p => {
+        u.scale.setScalar(1 - 0.55 * p);
+        v.scale.copy(u.scale);
+      }),
+    ]);
   }
 
-  /** Anima el sellado de la cápsula */
-  animateSeal(duration: number): Promise<void> {
-    return new Promise((resolve) => {
-      const startTime = Date.now();
-      const material = this.outerSphere.material as THREE.MeshPhysicalMaterial;
-      const startOpacity = 0.3;
-      const targetOpacity = 0.5;
-
-      const animate = () => {
-        const elapsed = Date.now() - startTime;
-        const progress = Math.min(elapsed / duration, 1);
-
-        material.opacity = startOpacity + (targetOpacity - startOpacity) * progress;
-        const pulse = 1 + Math.sin(progress * Math.PI * 4) * 0.05;
-        this.outerSphere.scale.setScalar(pulse);
-
-        if (progress < 1) {
-          requestAnimationFrame(animate);
-        } else {
-          this.outerSphere.scale.setScalar(1);
-          this.isSealed = true;
-          resolve();
-        }
-      };
-
-      animate();
-    });
-  }
-
-  /** Anima la apertura de la cápsula */
-  animateOpen(duration: number): Promise<void> {
-    return new Promise((resolve) => {
-      const startTime = Date.now();
-      const material = this.outerSphere.material as THREE.MeshPhysicalMaterial;
-
-      const animate = () => {
-        const elapsed = Date.now() - startTime;
-        const progress = Math.min(elapsed / duration, 1);
-
-        material.opacity = 0.5 * (1 - progress);
-        this.outerSphere.scale.setScalar(1 + progress * 0.5);
-
-        if (progress < 1) {
-          requestAnimationFrame(animate);
-        } else {
-          this.isSealed = false;
-          resolve();
-        }
-      };
-
-      animate();
-    });
-  }
-
-  animateMoveTo(targetPosition: THREE.Vector3, duration: number): Promise<void> {
-    return new Promise((resolve) => {
-      const startPosition = this.position.clone();
-      const startTime = Date.now();
-
-      const animate = () => {
-        const elapsed = Date.now() - startTime;
-        const progress = Math.min(elapsed / duration, 1);
-        const eased = 1 - Math.pow(1 - progress, 3);
-        this.position.lerpVectors(startPosition, targetPosition, eased);
-        this.rotation.y += 0.02;
-
-        if (progress < 1) {
-          requestAnimationFrame(animate);
-        } else {
-          resolve();
-        }
-      };
-
-      animate();
-    });
+  setOpenness(open: number): void {
+    const material = this.outerSphere.material as THREE.MeshPhysicalMaterial;
+    this.outerSphere.visible = open < 1;
+    this.innerGlow.visible = open < 1;
+    material.opacity = 0.5 * (1 - open);
+    this.outerSphere.scale.setScalar(1 + open * 0.5);
   }
 
   /** Actualiza el movimiento browniano de partículas */
@@ -195,6 +120,7 @@ export class CipherCapsule extends THREE.Group {
     const velocities = this.particles.geometry.userData['velocities'] as Float32Array;
     const particleCount = positions.length / 3;
 
+    const diffusion = 0.1 * Math.sqrt(60 * delta);
     for (let i = 0; i < particleCount; i++) {
       positions[i * 3] += velocities[i * 3] * delta;
       positions[i * 3 + 1] += velocities[i * 3 + 1] * delta;
@@ -210,46 +136,13 @@ export class CipherCapsule extends THREE.Group {
         velocities[i * 3 + 2] *= -1;
       }
 
-      velocities[i * 3] += (Math.random() - 0.5) * 0.1;
-      velocities[i * 3 + 1] += (Math.random() - 0.5) * 0.1;
-      velocities[i * 3 + 2] += (Math.random() - 0.5) * 0.1;
+      velocities[i * 3] += (Math.random() - 0.5) * diffusion;
+      velocities[i * 3 + 1] += (Math.random() - 0.5) * diffusion;
+      velocities[i * 3 + 2] += (Math.random() - 0.5) * diffusion;
     }
 
     this.particles.geometry.attributes['position'].needsUpdate = true;
     this.particles.rotation.y += delta * 0.1;
   }
 
-  animateAppear(duration: number): Promise<void> {
-    return new Promise((resolve) => {
-      this.scale.set(0, 0, 0);
-      const startTime = Date.now();
-
-      const animate = () => {
-        const elapsed = Date.now() - startTime;
-        const progress = Math.min(elapsed / duration, 1);
-        const eased = 1 - Math.pow(1 - progress, 3);
-        this.scale.setScalar(eased);
-
-        if (progress < 1) {
-          requestAnimationFrame(animate);
-        } else {
-          resolve();
-        }
-      };
-
-      animate();
-    });
-  }
-
-  getVectorU(): VectorPolynomial | undefined {
-    return this.vectorU;
-  }
-
-  getTorusV(): TorusPolynomial | undefined {
-    return this.torusV;
-  }
-
-  isCurrentlySealed(): boolean {
-    return this.isSealed;
-  }
 }

@@ -1,3 +1,4 @@
+import { labelSprite } from './label-sprite';
 import * as THREE from 'three';
 
 /**
@@ -16,6 +17,7 @@ export class SharedKeySphere extends THREE.Group {
     this.createSphere();
     this.createRings();
     this.createGlow();
+    this.add(labelSprite('K · conceptual', 8, 20));
   }
 
   /** Crea la esfera principal con shader holográfico */
@@ -111,33 +113,6 @@ export class SharedKeySphere extends THREE.Group {
 
     const pulse = 1 + Math.sin(elapsed * 2) * 0.1;
     this.glowSphere.scale.setScalar(pulse);
-  }
-
-  animateAppear(duration: number): Promise<void> {
-    return new Promise((resolve) => {
-      this.scale.set(0, 0, 0);
-      const startTime = Date.now();
-
-      const animate = () => {
-        const elapsed = Date.now() - startTime;
-        const progress = Math.min(elapsed / duration, 1);
-        const eased = this.elasticEaseOut(progress);
-        this.scale.setScalar(eased);
-
-        if (progress < 1) {
-          requestAnimationFrame(animate);
-        } else {
-          resolve();
-        }
-      };
-
-      animate();
-    });
-  }
-
-  private elasticEaseOut(t: number): number {
-    const p = 0.3;
-    return Math.pow(2, -10 * t) * Math.sin(((t - p / 4) * (2 * Math.PI)) / p) + 1;
   }
 
   /** Crea línea de conexión visual entre dos claves compartidas */
