@@ -1,27 +1,28 @@
-import { Component, inject, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
-import { LogService } from './services/log.service';
+import { afterNextRender, Component, DOCUMENT, inject, Injector } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { distinctUntilChanged, filter, map, skip } from 'rxjs';
 
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet],
-  templateUrl: './app.html',
-  styleUrl: './app.scss',
+  template: '<router-outlet />',
 })
 export class App {
-  protected readonly title = signal('modelo-cifrado');
-  protected readonly logService = inject(LogService);
+  constructor() {
+    const document = inject(DOCUMENT);
+    const injector = inject(Injector);
 
-  formatTime(date: Date): string {
-    return date.toLocaleTimeString('es-ES', {
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
+    inject(Router).events.pipe(
+      filter(event => event instanceof NavigationEnd),
+      map(event => event.urlAfterRedirects.split(/[?#]/, 1)[0]),
+      distinctUntilChanged(),
+      skip(1),
+      takeUntilDestroyed(),
+    ).subscribe(() => {
+      afterNextRender(() => {
+        document.querySelector<HTMLElement>('h1[tabindex="-1"]')?.focus({ preventScroll: true });
+      }, { injector });
     });
-  }
-
-  clearLogs(): void {
-    this.logService.clear();
-    this.logService.info('Log limpiado');
   }
 }

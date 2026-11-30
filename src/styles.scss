@@ -1,15 +1,95 @@
-/* Global styles for CRYSTALS-Kyber 3D Visualization */
-
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
-html, body {
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
-  background: #000000;
+.platform {
+  --surface: #f5faf7;
+  --surface-container: #eaf3ee;
+  --surface-high: #e4f1ea;
+  --on-surface: #132923;
+  --on-surface-variant: #405952;
+  --primary: #006653;
+  --on-primary: #fff;
+  --primary-container: #cdeee0;
+  --on-primary-container: #103f34;
+  --outline: #bed0c6;
+
+  background: var(--surface);
+  color: var(--on-surface);
+  font-family: system-ui, sans-serif;
+  line-height: 1.6;
+
+  a {
+    color: var(--primary);
+    text-underline-offset: 0.16em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+  }
+
+  p {
+    color: var(--on-surface-variant);
+  }
+
+  .page-width {
+    inline-size: min(100% - 2 * clamp(1rem, 4vw, 3rem), 72rem);
+    margin-inline: auto;
+  }
+
+  .filled-button,
+  .outlined-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-block-size: 3rem;
+    padding: 0.5rem 1.125rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-weight: 650;
+    text-decoration: none;
+  }
+
+  .filled-button {
+    color: var(--on-primary);
+    background: var(--primary);
+
+    &:hover {
+      background: #005344;
+    }
+  }
+
+  .outlined-button {
+    color: var(--on-primary-container);
+    border-color: var(--primary);
+
+    &:hover {
+      background: var(--primary-container);
+    }
+  }
+
+  .document {
+    max-inline-size: 44rem;
+    padding-block: clamp(3rem, 9vw, 7rem);
+
+    h1 {
+      margin-block-end: 1.25rem;
+      font-size: clamp(2rem, 6vw, 4rem);
+      line-height: 1.1;
+      letter-spacing: -0.04em;
+    }
+
+    h2 {
+      margin-block: 1.75rem 0.5rem;
+      font-size: 1.25rem;
+      line-height: 1.3;
+    }
+
+    .filled-button {
+      margin-block-start: 1.5rem;
+    }
+  }
 }

@@ -9,7 +9,8 @@ import {
   inject,
   PLATFORM_ID,
 } from '@angular/core';
-import {isPlatformBrowser} from '@angular/common';
+import { DatePipe, isPlatformBrowser } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import {SceneService} from './services/scene.service';
 import {idleState, KyberOrchestrator, KyberState} from './animations/kyber-orchestrator';
 import {LogService} from '../services/log.service';
@@ -22,9 +23,14 @@ type Action = 'keygen' | 'encaps' | 'decaps' | 'demo';
 @Component({
   selector: 'app-kyber-visualization',
   standalone: true,
-  providers: [SceneService, KyberCryptoService],
+  imports: [DatePipe, RouterLink],
+  providers: [SceneService, KyberCryptoService, LogService],
   template: `
-    <div class="visualization-container">
+    <header class="lab-header">
+      <a routerLink="/">← Inicio</a>
+      <h1 tabindex="-1">CRYSTALS-Kyber-512</h1>
+    </header>
+    <main #stage class="visualization-container">
       <canvas #canvas></canvas>
 
       <div class="overlay">
@@ -95,12 +101,64 @@ type Action = 'keygen' | 'encaps' | 'decaps' | 'demo';
           <p>Kyber-512 (k=2, η₁=3, η₂=2)</p>
         </div>
       </div>
-    </div>
+      <section class="activity-log" aria-labelledby="activity-log-title">
+        <div class="log-header">
+          <h2 id="activity-log-title" class="log-title" lang="en">Activity Log</h2>
+          <button class="log-clear" (click)="clearLogs()">Limpiar</button>
+        </div>
+        <div class="log-entries">
+          @for (entry of log.logs(); track entry) {
+            <div class="log-entry" [class]="'log-' + entry.type">
+              <span class="log-time">{{ entry.timestamp | date:'HH:mm:ss' }}</span>
+              <span class="log-message">{{ entry.message }}</span>
+            </div>
+          }
+        </div>
+      </section>
+    </main>
   `,
+  styleUrl: './activity-log.scss',
   styles: [`
+    :host {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      height: 100dvh;
+      background: #000;
+      font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+    }
+
+    .lab-header {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0 1rem;
+      padding-inline: 1rem;
+      background: #101b18;
+      border-bottom: 1px solid #334a41;
+      color: #cdeee0;
+    }
+
+    .lab-header a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      color: inherit;
+      text-underline-offset: 3px;
+    }
+
+    .lab-header h1 {
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    a:focus-visible,
+    button:focus-visible {
+      outline: 2px solid #a1f2d2;
+      outline-offset: 2px;
+    }
+
     .visualization-container {
       width: 100%;
-      height: 100vh;
       position: relative;
       overflow: hidden;
       background: #000000;
@@ -301,10 +359,11 @@ type Action = 'keygen' | 'encaps' | 'decaps' | 'demo';
 })
 export class KyberVisualizationComponent implements AfterViewInit, OnDestroy {
   @ViewChild('canvas') canvasRef!: ElementRef<HTMLCanvasElement>;
+  @ViewChild('stage') private stageRef!: ElementRef<HTMLElement>;
 
   private readonly sceneService = inject(SceneService);
   private readonly platform = inject(PLATFORM_ID);
-  private readonly log = inject(LogService);
+  protected readonly log = inject(LogService);
   private readonly crypto = inject(KyberCryptoService);
   private orchestrator?: KyberOrchestrator;
   private execution?: AnimationTimeline;
@@ -319,7 +378,8 @@ export class KyberVisualizationComponent implements AfterViewInit, OnDestroy {
   ngAfterViewInit(): void {
     if (!isPlatformBrowser(this.platform)) return;
     try {
-      this.sceneService.initialize(this.canvasRef, window.innerWidth, window.innerHeight);
+      const stage = this.stageRef.nativeElement;
+      this.sceneService.initialize(this.canvasRef, stage.clientWidth, stage.clientHeight);
     } catch {
       this.currentState.set({ ...idleState, subPhase: 'La escena necesita un navegador con WebGL 2 disponible.' });
       return;
@@ -337,7 +397,15 @@ export class KyberVisualizationComponent implements AfterViewInit, OnDestroy {
 
   @HostListener('window:resize')
   onResize(): void {
-    if (this.ready()) this.sceneService.resize(window.innerWidth, window.innerHeight);
+    if (this.ready()) {
+      const stage = this.stageRef.nativeElement;
+      this.sceneService.resize(stage.clientWidth, stage.clientHeight);
+    }
+  }
+
+  protected clearLogs(): void {
+    this.log.clear();
+    this.log.info('Log limpiado');
   }
 
   async run(action: Action): Promise<void> {

@@ -1,5 +1,5 @@
 .activity-log {
-  position: fixed;
+  position: absolute;
   bottom: 68px;
   left: 16px;
   width: 320px;
@@ -22,7 +22,7 @@
     border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 
     .log-title {
-      color: #666;
+      color: #a0aab1;
       font-weight: 400;
       text-transform: uppercase;
       font-size: 9px;
@@ -32,7 +32,7 @@
     .log-clear {
       background: transparent;
       border: 1px solid rgba(255, 255, 255, 0.1);
-      color: #555;
+      color: #a0aab1;
       padding: 2px 8px;
       border-radius: 1px;
       cursor: pointer;
@@ -41,7 +41,7 @@
 
       &:hover {
         border-color: rgba(255, 255, 255, 0.2);
-        color: #888;
+        color: #d1d9df;
       }
     }
   }
@@ -76,13 +76,13 @@
     }
 
     .log-time {
-      color: #444;
+      color: #a0aab1;
       flex-shrink: 0;
       font-size: 10px;
     }
 
     .log-message {
-      color: #888;
+      color: #a0aab1;
       word-break: break-word;
       font-size: 10px;
     }

@@ -1,0 +1,62 @@
+<div class="page-width">
+  <section class="hero" aria-labelledby="home-title">
+    <div class="hero-copy">
+      <h1 id="home-title" tabindex="-1">Computación cuántica y criptografía poscuántica</h1>
+      <p>
+        Explora las ideas matemáticas detrás de ambas disciplinas con explicaciones y
+        visualizaciones interactivas.
+      </p>
+      <a class="filled-button" routerLink="/kyber-512-lattice-visualizer">
+        Abrir laboratorio Kyber <span aria-hidden="true">→</span>
+      </a>
+    </div>
+    <div class="lattice-art" aria-hidden="true">
+      <div class="lattice-plane lattice-plane-base"></div>
+      <div class="lattice-plane lattice-plane-middle"></div>
+      <div class="lattice-plane lattice-plane-top"></div>
+    </div>
+  </section>
+
+  <section class="topics" aria-labelledby="topics-title">
+    <h2 id="topics-title">Dos disciplinas conectadas</h2>
+    <div class="topic-grid">
+      <article class="topic">
+        <h3>Computación cuántica</h3>
+        <p>
+          Estudia cómo procesar información con cúbits. Los algoritmos cuánticos pueden aprovechar
+          la interferencia para reforzar ciertos resultados de una medición y reducir la probabilidad
+          de otros.
+        </p>
+      </article>
+      <article class="topic">
+        <h3>Criptografía poscuántica</h3>
+        <p>
+          Diseña algoritmos que se ejecutan en computadoras convencionales y buscan resistir
+          ataques tanto clásicos como cuánticos. Algunos se basan en problemas difíciles
+          relacionados con retículas.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <section class="laboratories" aria-labelledby="laboratories-title">
+    <h2 id="laboratories-title">Laboratorios interactivos</h2>
+    <article class="lab-card">
+      <div>
+        <h3>CRYSTALS-Kyber-512 Lattice Visualizer</h3>
+        <p>
+          Sigue la generación de claves y el cifrado y descifrado de un bit. La escena 3D
+          muestra los polinomios, el ruido y el mensaje recuperado.
+        </p>
+        <p>
+          La demostración simplifica la matemática de Kyber.
+          <a href="https://csrc.nist.gov/pubs/fips/203/final">El estándar ML-KEM (FIPS 203)</a>
+          se basa en CRYSTALS-Kyber.
+        </p>
+      </div>
+      <a class="outlined-button" routerLink="/kyber-512-lattice-visualizer">
+        Abrir visualizador <span aria-hidden="true">→</span>
+      </a>
+    </article>
+  </section>
+</div>
