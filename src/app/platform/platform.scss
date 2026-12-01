@@ -33,6 +33,11 @@ mat-toolbar {
   flex-wrap: wrap;
 }
 
+.site-version {
+  align-self: center;
+  font-size: 0.875rem;
+}
+
 .header-content {
   min-block-size: 3rem;
 }
