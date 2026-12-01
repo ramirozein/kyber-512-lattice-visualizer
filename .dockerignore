@@ -1,6 +1,7 @@
 node_modules/
 dist/
 .angular/
+.wrangler/
 coverage/
 tmp/
 out-tsc/
@@ -23,10 +24,16 @@ docker-compose*.yml
 docker-compose*.yaml
 .dockerignore
 
-package-lock.json
+bun.lock
 tsconfig.spec.json
 **/*.spec.ts
 
 *.log
 .env
 .env.*
+.dev.vars
+.dev.vars.*
+**/.env
+**/.env.*
+**/.dev.vars
+**/.dev.vars.*

@@ -27,9 +27,9 @@ export class SharedKeySphere extends THREE.Group {
     const material = new THREE.ShaderMaterial({
       uniforms: {
         time: { value: 0 },
-        colorA: { value: new THREE.Color(0xff0080) },
-        colorB: { value: new THREE.Color(0x00ffff) },
-        colorC: { value: new THREE.Color(0xffff00) },
+        colorA: { value: new THREE.Color(0xbe95ff) },
+        colorB: { value: new THREE.Color(0x4589ff) },
+        colorC: { value: new THREE.Color(0xa6c8ff) },
       },
       vertexShader: `
         varying vec3 vNormal;

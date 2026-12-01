@@ -1,5 +1,6 @@
 import { Injectable, ElementRef, NgZone } from '@angular/core';
 import { LabelLayout } from '../entities/label-sprite';
+import { KYBER_COLORS } from '../entities/colors';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
@@ -25,7 +26,10 @@ export class SceneService {
   /** Inicializa la escena con canvas, cámara, renderer e iluminación */
   initialize(canvas: ElementRef<HTMLCanvasElement>, width: number, height: number): void {
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x000a14);
+    this.scene.background = KYBER_COLORS.BACKGROUND_DARK;
+    const grid = new THREE.GridHelper(400, 20, 0x525252, 0x393939);
+    grid.position.y = -24;
+    this.scene.add(grid);
 
     this.camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 2000);
 
@@ -62,7 +66,7 @@ export class SceneService {
   }
 
   private setupLighting(): void {
-    const ambientLight = new THREE.HemisphereLight(0xf0f6ff, 0x697a92, 1.45);
+    const ambientLight = new THREE.HemisphereLight(0xf4f4f4, 0x6f6f6f, 1.45);
     this.scene.add(ambientLight);
 
     const mainLight = new THREE.DirectionalLight(0xffffff, 2.2);
@@ -73,13 +77,13 @@ export class SceneService {
     mainLight.shadow.camera.updateProjectionMatrix();
     this.scene.add(mainLight);
 
-    const blueLight = new THREE.PointLight(0x00bfff, 0.5, 500);
+    const blueLight = new THREE.PointLight(0x78a9ff, 0.5, 500);
     blueLight.position.set(-100, 100, -100);
     this.scene.add(blueLight);
 
-    const redLight = new THREE.PointLight(0x8b0000, 0.3, 400);
-    redLight.position.set(100, 50, -200);
-    this.scene.add(redLight);
+    const fillLight = new THREE.PointLight(0xc6c6c6, 0.3, 400);
+    fillLight.position.set(100, 50, -200);
+    this.scene.add(fillLight);
   }
 
   private startAnimationLoop(): void {
@@ -152,6 +156,7 @@ export class SceneService {
     this.animationCallbacks = [];
     this.scene.traverse(child => {
       if (child instanceof THREE.DirectionalLight) child.dispose();
+      if (child instanceof THREE.GridHelper) child.dispose();
     });
     this.controls.dispose();
     this.renderer.dispose();

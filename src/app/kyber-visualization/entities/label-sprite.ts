@@ -12,7 +12,7 @@ export function labelSprite(text: string, height: number, offset: number): Sprit
   context.textAlign = 'center';
   context.textBaseline = 'middle';
   context.lineWidth = 5;
-  context.strokeStyle = '#081018';
+  context.strokeStyle = '#161616';
   context.fillStyle = '#fff';
   context.strokeText(text, canvas.width / 2, 32);
   context.fillText(text, canvas.width / 2, 32);

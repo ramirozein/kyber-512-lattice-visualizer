@@ -1,19 +1,19 @@
 import * as THREE from 'three';
 
-/** Paleta de colores semánticos para elementos del algoritmo Kyber */
+/** Semantic colors for Kyber objects against the Carbon Gray 100 scene. */
 export const KYBER_COLORS = {
-  MATRIX_A: new THREE.Color(0xc0c0c0), // Matriz pública A - plateado
-  SECRET_S: new THREE.Color(0x8b0000), // Secreto s - rojo oscuro
-  ERROR_E: new THREE.Color(0x9400d3), // Errores e - violeta
-  EPHEMERAL_R: new THREE.Color(0x00bfff), // Vector efímero r - azul
-  VECTOR_T: new THREE.Color(0xffd700), // Vector público t - dorado
-  CIPHERTEXT: new THREE.Color(0x50c878), // Cifrado (u, v) - esmeralda
-  MESSAGE_M: new THREE.Color(0xffffff), // Mensaje m - blanco
-  OPERATION_RAY: new THREE.Color(0xffe4b5), // Rayos de operaciones
-  SUCCESS: new THREE.Color(0x00ff00), // Verificación exitosa
-  FAILURE: new THREE.Color(0xff0000), // Verificación fallida
-  BACKGROUND_DARK: new THREE.Color(0x000a14),
-  BACKGROUND_LIGHT: new THREE.Color(0x001133),
+  MATRIX_A: new THREE.Color(0x8d8d8d),
+  SECRET_S: new THREE.Color(0xff8389),
+  ERROR_E: new THREE.Color(0xbe95ff),
+  EPHEMERAL_R: new THREE.Color(0x33b1ff),
+  VECTOR_T: new THREE.Color(0xf1c21b),
+  CIPHERTEXT: new THREE.Color(0x42be65),
+  MESSAGE_M: new THREE.Color(0xf4f4f4),
+  OPERATION_RAY: new THREE.Color(0xa6c8ff),
+  SUCCESS: new THREE.Color(0x42be65),
+  FAILURE: new THREE.Color(0xfa4d56),
+  BACKGROUND_DARK: new THREE.Color(0x161616),
+  BACKGROUND_LIGHT: new THREE.Color(0x262626),
 };
 
 /** Material tipo vidrio con transmisión de luz */

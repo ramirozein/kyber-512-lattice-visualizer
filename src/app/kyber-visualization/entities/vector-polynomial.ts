@@ -60,7 +60,7 @@ export class VectorPolynomial extends THREE.Group {
     });
 
     const material = new THREE.MeshStandardMaterial({
-      color: 0x1a1a2e,
+      color: 0x393939,
       metalness: 0.8,
       roughness: 0.3,
     });

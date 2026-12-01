@@ -7,7 +7,7 @@ import { Component } from '@angular/core';
       <h1 tabindex="-1">Términos de uso</h1>
       <h2>Finalidad educativa</h2>
       <p>
-        Aula Cuántica ofrece explicaciones y demostraciones para aprender sobre computación cuántica
+        CipherMath ofrece explicaciones y demostraciones para aprender sobre computación cuántica
         y criptografía poscuántica.
       </p>
       <h2>Uso del laboratorio</h2>

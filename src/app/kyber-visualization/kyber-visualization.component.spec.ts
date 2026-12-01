@@ -21,6 +21,7 @@ describe('Kyber visualization playback', () => {
     TestBed.overrideComponent(KyberVisualizationComponent, {
       set: { providers: [KyberCryptoService, { provide: SceneService, useValue: {
         initialize() {},
+        resize() {},
         resetView() {},
         getScene: () => scene,
         addAnimationCallback: (callback: typeof frame) => { frame = callback; },
