@@ -47,3 +47,12 @@ __screenshots__/
 !.vscode/launch.json
 !.vscode/extensions.json
 .history/*
+/.angular/
+/.wrangler/
+
+# Local secrets
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+/.aws/

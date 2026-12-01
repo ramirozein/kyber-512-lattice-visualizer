@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { InstancedMesh, Scene } from 'three';
 import { KyberCryptoService } from '../core/services/kyber-crypto.service';
 import { KyberVisualizationComponent } from './kyber-visualization.component';
@@ -16,9 +17,11 @@ describe('Kyber visualization playback', () => {
   beforeEach(async () => {
     scene = new Scene();
     elapsed = 0;
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
     TestBed.overrideComponent(KyberVisualizationComponent, {
       set: { providers: [KyberCryptoService, { provide: SceneService, useValue: {
         initialize() {},
+        resize() {},
         resetView() {},
         getScene: () => scene,
         addAnimationCallback: (callback: typeof frame) => { frame = callback; },

@@ -1,0 +1,33 @@
+.log-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+}
+
+.log-entries {
+  list-style: none;
+  max-block-size: 13rem;
+  overflow-y: auto;
+  margin-block-start: 0.375rem;
+  color: var(--lab-secondary-text);
+  font-size: 0.8125rem;
+}
+
+.log-entry {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.5rem;
+  border-block-start: 1px solid var(--shell-outline);
+  overflow-wrap: anywhere;
+}
+
+.log-time {
+  font-variant-numeric: tabular-nums;
+}
+
+.log-success { color: #a7f0ba; }
+.log-warning { color: #f1c21b; }
+.log-error { color: #ffb3b8; }

@@ -1,21 +1,26 @@
-FROM oven/bun:1-alpine AS build
+FROM node:24-alpine AS build
 
 WORKDIR /app
 
-COPY package.json bun.lock ./
-RUN bun install --frozen-lockfile
+COPY package.json package-lock.json ./
+RUN npm ci
 
-COPY . .
+COPY angular.json tsconfig.json tsconfig.app.json .postcssrc.json ./
+COPY src ./src
+COPY public ./public
 
-RUN bun run build
+RUN npm run build
 
 
-FROM nginx:alpine
+FROM oven/bun:1.4.2-alpine
 
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+WORKDIR /app
 
-COPY --from=build /app/dist/*/browser /usr/share/nginx/html
+COPY docker/serve.mjs ./
+COPY --from=build /app/dist/modelo-cifrado/browser ./browser
 
-EXPOSE 80
+ENV NODE_ENV=production PORT=8080
+EXPOSE 8080
+USER bun
 
-CMD ["nginx", "-g", "daemon off;"]
+CMD ["bun", "serve.mjs"]
