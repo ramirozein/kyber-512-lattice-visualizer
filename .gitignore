@@ -50,7 +50,7 @@ __screenshots__/
 /.angular/
 /.wrangler/
 
-# Local secrets for Wrangler and Angular tooling
+# Local secrets
 .env
 .env.*
 .dev.vars

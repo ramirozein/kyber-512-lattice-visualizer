@@ -12,6 +12,7 @@ out-tsc/
 .vscode/
 .codex/
 .agents/
+.aws/
 
 docs/
 README*
@@ -25,6 +26,7 @@ docker-compose*.yaml
 .dockerignore
 
 bun.lock
+public/favico.png
 tsconfig.spec.json
 **/*.spec.ts
 

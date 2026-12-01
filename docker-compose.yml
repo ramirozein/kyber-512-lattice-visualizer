@@ -4,4 +4,4 @@ services:
       context: .
     restart: unless-stopped
     ports:
-      - "${PORT}:80"
+      - "${PORT:-8080}:8080"
