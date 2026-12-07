@@ -16,9 +16,8 @@ Este documento proporciona la información técnica necesaria para instalar, con
 
 | Componente | Versión Mínima | Recomendada |
 |------------|----------------|-------------|
-| Node.js | 18.0 | 20.0 o superior |
-| npm | 9.0 | 10.0 o superior |
-| pnpm (alternativo) | 8.0 | 9.0 o superior |
+| Node.js | 22.22.3 en la serie 22, 24.15.0 en la serie 24 o 26.0.0 en la serie 26 | Serie 26, como en Docker |
+| Bun | 1.4.2 | 1.4.2, como en Docker |
 
 ### 1.2 Navegador Web
 
@@ -28,12 +27,7 @@ La aplicación requiere un navegador moderno con soporte para:
 - ECMAScript 2022
 - CSS Grid y Flexbox
 
-Navegadores compatibles verificados:
-
-- Google Chrome 90+
-- Mozilla Firefox 90+
-- Microsoft Edge 90+
-- Safari 15+
+Consulta el [conjunto de navegadores compatibles con Angular 22](https://angular.dev/reference/versions#browser-support). El laboratorio requiere que WebGL 2 esté disponible en el dispositivo.
 
 ### 1.3 Hardware Recomendado
 
@@ -59,10 +53,10 @@ cd kyber-512-lattice-visualizer
 
 ### 2.2 Instalar Dependencias
 
-Utilizando npm:
+Instala las versiones registradas en `bun.lock`, igual que en Docker:
 
 ```bash
-npm install
+bun install --frozen-lockfile
 ```
 
 
@@ -72,7 +66,7 @@ npm install
 Ejecute el servidor de desarrollo para confirmar que la instalación se completó correctamente:
 
 ```bash
-npm start
+bun run start
 ```
 
 Si la instalación fue exitosa, verá un mensaje indicando que el servidor está activo en `http://localhost:4200/`.
@@ -219,31 +213,38 @@ cryptoService.state$.subscribe(state => {
 
 | Comando | Descripción |
 |---------|-------------|
-| `npm start` | Inicia servidor de desarrollo con HMR |
-| `npm run watch` | Compilación continua sin servidor |
-| `npm test` | Ejecuta pruebas unitarias con Karma |
-| `npm run lint` | Verifica estilo de código con ESLint |
+| `bun run start` | Inicia el servidor de desarrollo con HMR |
+| `bun run watch` | Inicia la compilación continua sin servidor |
+| `bun run test --no-watch` | Ejecuta una vez las pruebas de Vitest en Chromium sin interfaz gráfica |
+| `bun run test --no-watch --coverage` | Ejecuta las pruebas y genera el informe de cobertura |
+
+Antes de ejecutar las pruebas por primera vez, instala el navegador correspondiente a la versión de Playwright del proyecto.
+
+```bash
+bun run playwright install --only-shell chromium
+```
 
 ### 6.2 Producción
 
 | Comando | Descripción |
 |---------|-------------|
-| `npm run build` | Genera build optimizado para producción |
-| `npm run serve:ssr:kyber-512-lattice-visualizer` | Sirve build SSR |
+| `bun run build` | Genera la compilación optimizada y prerenderiza las rutas públicas |
+| `bun run serve:ssr:kyber` | Ejecuta con Node.js el servidor SSR de la compilación |
+| `docker compose up --build` | Compila y sirve los archivos estáticos con Bun en el puerto 3000 por defecto |
 
 ### 6.3 Utilidades
 
 | Comando | Descripción |
 |---------|-------------|
-| `npx prettier --write "src/**/*.ts"` | Formatea código TypeScript |
-| `npm update --latest` | Actualiza dependencias |
+| `bun outdated` | Compara las versiones de `bun.lock` con las publicadas |
+| `bun audit` | Consulta avisos de seguridad de las dependencias |
 
 ### 6.4 Análisis
 
 Para analizar el tamaño del bundle:
 
 ```bash
-npm run build -- --stats-json
+bun run build --stats-json
 npx webpack-bundle-analyzer dist/kyber-512-lattice-visualizer/stats.json
 ```
 
@@ -270,7 +271,7 @@ No utilice este código en aplicaciones de producción. Las siguientes limitacio
 
 ### Documentación de Dependencias
 
-- Angular: https://angular.io/docs
+- Angular: https://angular.dev/
 - Three.js: https://threejs.org/docs/
 - Tween.js: https://github.com/tweenjs/tween.js
 - Tailwind CSS: https://tailwindcss.com/docs

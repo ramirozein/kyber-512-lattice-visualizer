@@ -15,6 +15,8 @@ export class SceneService {
   private readonly labels = new LabelLayout();
   private readonly viewport = new THREE.Vector2();
   private animationId: number | null = null;
+  private visibilityObserver?: IntersectionObserver;
+  private isVisible = true;
   private animationCallbacks: ((delta: number, elapsed: number) => void)[] = [];
 
   constructor(private ngZone: NgZone) {}
@@ -44,10 +46,21 @@ export class SceneService {
     this.controls.dampingFactor = 0.05;
     this.controls.minDistance = 50;
     this.controls.maxDistance = 800;
+    this.controls.listenToKeyEvents(canvas.nativeElement);
 
     this.resetView();
     this.setupLighting();
+    this.visibilityObserver = new IntersectionObserver(([entry]) => {
+      this.isVisible = entry.isIntersecting;
+    });
+    this.visibilityObserver.observe(canvas.nativeElement);
     this.startAnimationLoop();
+  }
+
+  zoomCamera(closer: boolean): void {
+    const scale = 0.9;
+    if (closer) this.controls.dollyIn(scale);
+    else this.controls.dollyOut(scale);
   }
 
   resetView(): void {
@@ -96,6 +109,8 @@ export class SceneService {
         elapsed += delta;
 
         this.animationCallbacks.forEach((cb) => cb(delta, elapsed));
+        // Keep playback and its text status advancing while skipping offscreen WebGL work.
+        if (!this.isVisible) return;
         this.controls.update();
         this.renderer.getSize(this.viewport);
         this.labels.update(this.scene, this.camera, this.viewport.x, this.viewport.y);
@@ -156,8 +171,12 @@ export class SceneService {
   }
 
   dispose(): void {
+    this.visibilityObserver?.disconnect();
+    this.visibilityObserver = undefined;
+    this.isVisible = true;
     if (this.animationId !== null) {
       cancelAnimationFrame(this.animationId);
+      this.animationId = null;
     }
     this.animationCallbacks = [];
     this.scene.traverse(child => {

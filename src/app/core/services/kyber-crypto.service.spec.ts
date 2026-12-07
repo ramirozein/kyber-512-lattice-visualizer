@@ -61,38 +61,38 @@ describe('KyberCryptoService — Integration', () => {
 
   it('encrypt should throw on invalid bit value', async () => {
     await service.generateKeys();
-    await expectAsync(service.encrypt(2 as 0 | 1)).toBeRejected();
+    await expect(service.encrypt(2)).rejects.toThrow('Message must be a single bit');
   });
 
   it('decrypt should throw when no ciphertext exists', async () => {
-    await expectAsync(service.decrypt()).toBeRejected();
+    await expect(service.decrypt()).rejects.toThrow('Invalid state for decryption');
   });
 
   it('hasKeys returns false before generateKeys', () => {
-    expect(service.hasKeys()).toBeFalse();
+    expect(service.hasKeys()).toBe(false);
   });
 
   it('hasKeys returns true after generateKeys', async () => {
     await service.generateKeys();
-    expect(service.hasKeys()).toBeTrue();
+    expect(service.hasKeys()).toBe(true);
   });
 
   it('hasCiphertext returns false before encrypt', async () => {
     await service.generateKeys();
-    expect(service.hasCiphertext()).toBeFalse();
+    expect(service.hasCiphertext()).toBe(false);
   });
 
   it('hasCiphertext returns true after encrypt', async () => {
     await service.generateKeys();
     await service.encrypt(1);
-    expect(service.hasCiphertext()).toBeTrue();
+    expect(service.hasCiphertext()).toBe(true);
   });
 
   it('reset clears state', async () => {
     await service.generateKeys();
     service.reset();
-    expect(service.hasKeys()).toBeFalse();
-    expect(service.hasCiphertext()).toBeFalse();
+    expect(service.hasKeys()).toBe(false);
+    expect(service.hasCiphertext()).toBe(false);
   });
 
   it('encrypt/decrypt roundtrip succeeds consistently over many trials', async () => {
@@ -108,7 +108,7 @@ describe('KyberCryptoService — Integration', () => {
       if (result !== bit) failures++;
     }
 
-    expect(failures).toBe(0, `${failures}/${trials} decryption failures`);
+    expect(failures, `${failures}/${trials} decryption failures`).toBe(0);
   });
 });
 

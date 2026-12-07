@@ -14,8 +14,6 @@ testem.log
 # Node.js dependencies
 /node_modules
 
-bun.lock
-
 # Build output and caches
 /dist
 /tmp

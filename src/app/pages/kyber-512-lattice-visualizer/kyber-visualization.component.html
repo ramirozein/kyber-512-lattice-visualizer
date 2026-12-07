@@ -32,10 +32,15 @@
       <figcaption>
         <h2 id="scene-title">Single-bit encryption</h2>
         <p>The rings show the computed coefficients. The shared key spheres illustrate the KEM conceptually.</p>
-        <p>Drag to rotate. Scroll or pinch to zoom.</p>
+        <p id="camera-instructions">
+          Drag to rotate. Scroll or pinch to zoom. With the scene focused, use the arrow keys to pan,
+          Shift plus the arrow keys to rotate, and + or − to zoom.
+        </p>
       </figcaption>
       <div #stage class="stage">
-        <canvas #canvas aria-label="Visualization of Kyber-512 polynomials and operations"></canvas>
+        <canvas #canvas aria-label="Visualization of Kyber-512 polynomials and operations"
+          aria-describedby="camera-instructions" [tabIndex]="ready() ? 0 : -1"
+          (keydown)="zoomCamera($event)"></canvas>
       </div>
     </figure>
   </section>

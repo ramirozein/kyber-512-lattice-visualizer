@@ -24,9 +24,9 @@ describe('Page layouts', () => {
     for (const path of ['/', ...LEARNING_PATH.map(lesson => '/' + lesson.path), '/terms', '/privacy']) {
       await harness.navigateByUrl(path);
       const page = harness.routeNativeElement!;
-      expect(page.querySelector('app-header header')).withContext(path).not.toBeNull();
-      expect(page.querySelector('app-footer footer')).withContext(path).not.toBeNull();
-      expect(page.querySelectorAll('main').length).withContext(path).toBe(1);
+      expect(page.querySelector('app-header header'), path).not.toBeNull();
+      expect(page.querySelector('app-footer footer'), path).not.toBeNull();
+      expect(page.querySelectorAll('main').length, path).toBe(1);
     }
   });
 

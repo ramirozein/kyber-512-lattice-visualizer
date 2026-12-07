@@ -15,8 +15,8 @@ import { SecondaryButton } from './secondary/secondary-button';
 })
 class ButtonExamples {
   readonly disabled = signal(true);
-  readonly start = jasmine.createSpy('start');
-  readonly reset = jasmine.createSpy('reset');
+  readonly start = vi.fn();
+  readonly reset = vi.fn();
 }
 
 describe('Shared buttons', () => {
@@ -39,13 +39,13 @@ describe('Shared buttons', () => {
     expect(start.type).toBe('button');
     start.click();
     expect(fixture.componentInstance.start).toHaveBeenCalledTimes(1);
-    expect(reset.disabled).toBeTrue();
+    expect(reset.disabled).toBe(true);
     reset.click();
     expect(fixture.componentInstance.reset).not.toHaveBeenCalled();
 
     fixture.componentInstance.disabled.set(false);
     await fixture.whenStable();
-    expect(reset.disabled).toBeFalse();
+    expect(reset.disabled).toBe(false);
     reset.click();
     expect(fixture.componentInstance.reset).toHaveBeenCalledTimes(1);
   });

@@ -13,16 +13,19 @@ describe('Kyber visualization playback', () => {
   let scene: Scene;
   let frame: (delta: number, elapsed: number) => void;
   let elapsed: number;
+  const zoomCamera = vi.fn();
 
   beforeEach(async () => {
     scene = new Scene();
     elapsed = 0;
+    zoomCamera.mockClear();
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     TestBed.overrideComponent(KyberVisualizationComponent, {
       set: { providers: [KyberCryptoService, { provide: SceneService, useValue: {
         initialize() {},
         resize() {},
         resetView() {},
+        zoomCamera,
         getScene: () => scene,
         addAnimationCallback: (callback: typeof frame) => { frame = callback; },
         dispose() {},
@@ -54,21 +57,21 @@ describe('Kyber visualization playback', () => {
     const buttons = Array.from(page.querySelectorAll<HTMLButtonElement>('.controls button'));
     const [demo, keygen, encrypt, recover, reset] = buttons;
     const clear = page.querySelector<HTMLButtonElement>('.activity-log button')!;
-    expect(demo.disabled).toBeFalse();
-    expect(encrypt.disabled).toBeTrue();
-    expect(recover.disabled).toBeTrue();
+    expect(demo.disabled).toBe(false);
+    expect(encrypt.disabled).toBe(true);
+    expect(recover.disabled).toBe(true);
 
     keygen.click();
     await fixture.whenStable();
-    expect(demo.disabled).toBeTrue();
-    expect(reset.disabled).toBeFalse();
+    expect(demo.disabled).toBe(true);
+    expect(reset.disabled).toBe(false);
     await advanceUntil(() => component.hasKeys());
     await fixture.whenStable();
 
     encrypt.click();
     await advanceUntil(() => component.hasCipher());
     await fixture.whenStable();
-    expect(recover.disabled).toBeFalse();
+    expect(recover.disabled).toBe(false);
 
     recover.click();
     await advanceUntil(() => !component.isRunning());
@@ -82,14 +85,29 @@ describe('Kyber visualization playback', () => {
 
     reset.click();
     await fixture.whenStable();
-    expect(encrypt.disabled).toBeTrue();
-    expect(recover.disabled).toBeTrue();
+    expect(encrypt.disabled).toBe(true);
+    expect(recover.disabled).toBe(true);
+  });
+
+  it('exposes the camera to keyboard users and handles zoom without overriding browser shortcuts', () => {
+    const canvas: HTMLCanvasElement = fixture.nativeElement.querySelector('canvas');
+    expect(canvas.tabIndex).toBe(0);
+    expect(canvas.getAttribute('aria-describedby')).toBe('camera-instructions');
+
+    const press = (key: string, ctrlKey = false) => canvas.dispatchEvent(
+      new KeyboardEvent('keydown', { key, ctrlKey, bubbles: true, cancelable: true }),
+    );
+    expect(press('+')).toBe(false);
+    expect(press('-')).toBe(false);
+    expect(press('+', true)).toBe(true);
+    expect(press('Tab')).toBe(true);
+    expect(zoomCamera.mock.calls).toEqual([[true], [false]]);
   });
 
   for (const bit of [0, 1]) {
     it(`shows computed coefficients and the same result in both playback modes for m = ${bit}`, async () => {
       const encrypt = crypto.encrypt.bind(crypto);
-      spyOn(crypto, 'encrypt').and.callFake(() => encrypt(bit));
+      vi.spyOn(crypto, 'encrypt').mockImplementation(() => encrypt(bit));
       await finish('keygen');
       let polynomial: TorusPolynomial | undefined;
       scene.traverse(object => {
@@ -105,17 +123,17 @@ describe('Kyber visualization playback', () => {
       await finish('demo');
       expect(component.currentState()).toEqual(result);
       await finish('keygen');
-      expect(crypto.hasCiphertext()).toBeFalse();
-      expect(component.hasCipher()).toBeFalse();
+      expect(crypto.hasCiphertext()).toBe(false);
+      expect(component.hasCipher()).toBe(false);
     });
   }
 
   it('shows a decryption mismatch', async () => {
     await finish('keygen');
     await finish('encaps');
-    spyOn(crypto, 'decrypt').and.resolveTo(1 - crypto.currentState.msgBit);
+    vi.spyOn(crypto, 'decrypt').mockResolvedValue(1 - crypto.currentState.msgBit);
     await finish('decaps');
-    expect(component.currentState().mismatch).toBeTrue();
+    expect(component.currentState().mismatch).toBe(true);
     expect(component.currentState().subPhase).toContain('Mismatch');
   });
 
@@ -126,11 +144,11 @@ describe('Kyber visualization playback', () => {
       component.reset();
       const next = component.run('keygen');
       await old;
-      expect(component.isRunning()).toBeTrue();
+      expect(component.isRunning()).toBe(true);
       await advanceUntil(() => !component.isRunning());
       await next;
-      expect(component.hasKeys()).toBeTrue();
-      expect(component.hasCipher()).toBeFalse();
+      expect(component.hasKeys()).toBe(true);
+      expect(component.hasCipher()).toBe(false);
       expect(component.currentState().phase).toBe('keygen');
     });
   }
@@ -141,7 +159,7 @@ describe('Kyber visualization playback', () => {
     fixture.destroy();
     await operation;
     frame(60, elapsed + 60);
-    expect(scene.children.every(group => group.children.length === 0)).toBeTrue();
-    expect(crypto.hasCiphertext()).toBeFalse();
+    expect(scene.children.every(group => group.children.length === 0)).toBe(true);
+    expect(crypto.hasCiphertext()).toBe(false);
   });
 });
