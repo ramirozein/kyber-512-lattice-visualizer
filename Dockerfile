@@ -1,7 +1,10 @@
-FROM bun:1.4.2-alpine AS build
+FROM oven/bun:1.4.2-alpine AS bun-base
+
+FROM node:26-alpine AS build
 
 WORKDIR /app
 
+COPY --from=bun-base /usr/local/bin/bun /usr/local/bin/bun
 COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
 
@@ -12,7 +15,7 @@ COPY public ./public
 RUN bun run build
 
 
-FROM oven/bun:1.4.2-alpine
+FROM bun-base AS runtime
 
 WORKDIR /app
 
@@ -21,6 +24,6 @@ COPY --from=build /app/dist/kyber-512-lattice-visualizer/browser ./browser
 
 ENV NODE_ENV=production PORT=3000
 EXPOSE 3000
-USER kyber
+USER bun
 
 CMD ["bun", "serve.mjs"]

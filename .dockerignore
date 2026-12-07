@@ -25,7 +25,6 @@ compose.yml
 docker-compose*.yaml
 .dockerignore
 
-bun.lock
 public/favico.png
 tsconfig.spec.json
 **/*.spec.ts
