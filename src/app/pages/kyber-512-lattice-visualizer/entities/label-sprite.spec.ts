@@ -14,7 +14,7 @@ describe('Labels while orbiting', () => {
       camera.position.z = distance;
       layout.update(scene, camera, 1000, 500);
       const intervals = labels.map(label => {
-        expect(label.visible).toBeTrue();
+        expect(label.visible).toBe(true);
         const depth = distance - label.getWorldPosition(new Vector3()).z;
         const height = label.scale.y * 250 / (depth * Math.tan(Math.PI / 8));
         expect(height).toBeLessThanOrEqual(22.0001);

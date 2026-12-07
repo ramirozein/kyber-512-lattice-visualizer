@@ -140,6 +140,12 @@ h1 {
     display: block;
     inline-size: 100%;
     block-size: 100%;
+
+    &:focus-visible {
+      --focus-color: var(--blue);
+
+      outline-offset: -3px;
+    }
   }
 }
 
