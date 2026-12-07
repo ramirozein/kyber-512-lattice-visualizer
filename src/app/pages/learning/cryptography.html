@@ -1,0 +1,79 @@
+<app-lesson-article [lesson]="lesson">
+  <section aria-labelledby="shared-secret">
+    <h2 id="shared-secret">How to agree on a secret</h2>
+    <p>
+      With symmetric encryption, two people use the same secret key to protect and recover
+      messages. First they must agree on a key while communicating over a channel that others
+      can observe.
+    </p>
+    <p>
+      In 1976, Whitfield Diffie and Martin Hellman described a way to establish a shared secret
+      over a public channel. Each party computes a public value by raising a base to its
+      private exponent and taking the remainder. After exchanging those values, both get the
+      same result by applying their own exponent to the value they received.
+    </p>
+  </section>
+
+  <section class="exercise" aria-labelledby="key-exchange">
+    <h2 id="key-exchange">Diffie–Hellman key exchange</h2>
+    <p>
+      Alice and Bob agree on a base of 5 and a modulus of 23. Change either private exponent
+      and compare the two results. These small numbers make the arithmetic easy to follow.
+    </p>
+    <div class="exercise-controls">
+      <label class="exercise-control">
+        Alice's private exponent
+        <input #alice type="range" min="1" max="21" [value]="aliceExponent()"
+          (input)="aliceExponent.set(alice.valueAsNumber)" />
+      </label>
+      <label class="exercise-control">
+        Bob's private exponent
+        <input #bob type="range" min="1" max="21" [value]="bobExponent()"
+          (input)="bobExponent.set(bob.valueAsNumber)" />
+      </label>
+    </div>
+    <div class="exercise-result" role="status">
+      <p>
+        Alice publishes 5<sup>{{ aliceExponent() }}</sup> mod 23 = {{ alicePublic() }}.
+        Bob publishes 5<sup>{{ bobExponent() }}</sup> mod 23 = {{ bobPublic() }}.
+      </p>
+      <p>
+        Alice computes {{ bobPublic() }}<sup>{{ aliceExponent() }}</sup> mod 23 = <strong>{{ aliceShared() }}</strong>.
+        Bob computes {{ alicePublic() }}<sup>{{ bobExponent() }}</sup> mod 23 = <strong>{{ bobShared() }}</strong>.
+      </p>
+    </div>
+    <p>
+      The results match because both paths raise 5 to the product of the exponents.
+      In real communications, each party also needs to authenticate the other.
+    </p>
+  </section>
+
+  <section aria-labelledby="hard-problems">
+    <h2 id="hard-problems">Two problems that protect keys</h2>
+    <p>
+      In Diffie–Hellman, recovering the private exponent from the public value is a
+      discrete logarithm problem. In RSA, the public-key system by Rivest, Shamir, and
+      Adleman, factoring the modulus lets you compute the private key. Multiplying 11 by 13
+      to get 143 is straightforward. Recovering the factors from the product becomes
+      difficult in practice with much larger, carefully chosen numbers.
+    </p>
+    <p>What changes if a quantum computer can solve these problems efficiently?</p>
+  </section>
+
+  <section class="references" aria-labelledby="crypto-sources">
+    <h2 id="crypto-sources">References</h2>
+    <ul>
+      <li>
+        <a href="https://courses.csail.mit.edu/6.857/2021/files/L11-new-directions-in-cryptography">
+          Whitfield Diffie and Martin Hellman, <cite>New Directions in Cryptography</cite> (1976)
+        </a>
+      </li>
+      <li>
+        <a href="https://people.csail.mit.edu/rivest/pubs/RSA78.pdf">
+          Ronald Rivest, Adi Shamir, and Leonard Adleman,
+          <cite>A Method for Obtaining Digital Signatures and Public-Key Cryptosystems</cite> (1978)
+        </a>
+      </li>
+    </ul>
+  </section>
+</app-lesson-article>

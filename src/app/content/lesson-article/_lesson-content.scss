@@ -1,0 +1,167 @@
+// These rules also style the lesson markup projected into the shared layout.
+.platform .lesson-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 3.5rem);
+  max-inline-size: 52rem;
+  padding-block: clamp(2rem, 5vw, 4rem);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+
+  section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.625rem;
+  }
+
+  h2 {
+    font-family: var(--display-font);
+    font-size: clamp(1.75rem, 3vw, 2.375rem);
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+  }
+
+  .exercise {
+    background: var(--paper-raised);
+    border: 1px solid var(--mat-sys-outline-variant);
+    padding: clamp(1rem, 4vw, 2rem);
+    gap: 1rem;
+  }
+
+  .exercise-controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 1rem 1.5rem;
+  }
+
+  .exercise-control {
+    display: grid;
+    align-content: start;
+    gap: 0.375rem;
+    min-inline-size: 0;
+    font-weight: 600;
+  }
+
+  input[type='range'] {
+    accent-color: var(--mat-sys-primary);
+    inline-size: 100%;
+    min-block-size: 2rem;
+  }
+
+  select {
+    inline-size: 100%;
+    min-block-size: 3rem;
+    padding-inline: 0.75rem;
+    border: 0;
+    border-block-end: 1px solid var(--mat-sys-outline);
+    border-radius: 0;
+    background: var(--paper);
+    color: inherit;
+    font: inherit;
+    font-weight: 400;
+  }
+
+  .exercise-result {
+    border-inline-start: 2px solid var(--mat-sys-primary);
+    background: var(--paper-tint);
+    padding: 0.75rem 1rem;
+    color: var(--ink);
+  }
+
+  .exercise-with-wheel {
+    display: grid;
+    grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .modular-wheel {
+    position: relative;
+    inline-size: min(100%, 12rem);
+    aspect-ratio: 1;
+    border: 1px solid var(--mat-sys-outline);
+    border-radius: 50%;
+    background: var(--paper);
+  }
+
+  .wheel-position {
+    position: absolute;
+    inset-inline-start: calc(50% + 39% * sin(var(--angle)));
+    inset-block-start: calc(50% - 39% * cos(var(--angle)));
+    display: grid;
+    place-items: center;
+    inline-size: 1.625rem;
+    block-size: 1.625rem;
+    transform: translate(-50%, -50%);
+    font-variant-numeric: tabular-nums;
+
+    &.reference-point {
+      border-block-end: 2px solid currentColor;
+    }
+
+    &.selected {
+      background: var(--blue);
+      font-weight: 600;
+    }
+  }
+
+  .wheel-controls {
+    display: grid;
+    gap: 1rem;
+  }
+
+  @media (max-width: 34rem) {
+    .exercise-with-wheel {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .modular-wheel {
+      justify-self: center;
+    }
+  }
+
+  .probabilities {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    font-variant-numeric: tabular-nums;
+
+    meter {
+      inline-size: 100%;
+      block-size: 0.75rem;
+      appearance: none;
+
+      &::-webkit-meter-bar {
+        border: 0;
+        border-radius: 0;
+        background: var(--paper-outline);
+      }
+
+      &::-webkit-meter-optimum-value {
+        background: var(--mat-sys-primary);
+      }
+
+      &::-moz-meter-bar {
+        background: var(--mat-sys-primary);
+      }
+    }
+  }
+
+  .references ul {
+    padding-inline-start: 1.25rem;
+  }
+
+  .references li + li {
+    margin-block-start: 0.5rem;
+  }
+
+  .lesson-navigation {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    border-block-start: 1px solid var(--mat-sys-outline-variant);
+    padding-block-start: 1.5rem;
+  }
+}

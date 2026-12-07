@@ -1,0 +1,23 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100dvh;
+}
+
+main {
+  flex: 1;
+}
+
+.skip-link {
+  position: absolute;
+  z-index: 2;
+  inset: 0.5rem auto auto 0.5rem;
+  padding: 0.625rem 1rem;
+  background: var(--blue);
+  color: var(--ink);
+  transform: translateY(-150%);
+
+  &:focus {
+    transform: none;
+  }
+}

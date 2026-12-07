@@ -1,6 +1,7 @@
 node_modules/
 dist/
 .angular/
+.wrangler/
 coverage/
 tmp/
 out-tsc/
@@ -11,6 +12,7 @@ out-tsc/
 .vscode/
 .codex/
 .agents/
+.aws/
 
 docs/
 README*
@@ -19,14 +21,21 @@ LICENSE
 .editorconfig
 
 Dockerfile*
-docker-compose*.yml
+compose.yml
 docker-compose*.yaml
 .dockerignore
 
-package-lock.json
+bun.lock
+public/favico.png
 tsconfig.spec.json
 **/*.spec.ts
 
 *.log
 .env
 .env.*
+.dev.vars
+.dev.vars.*
+**/.env
+**/.env.*
+**/.dev.vars
+**/.dev.vars.*

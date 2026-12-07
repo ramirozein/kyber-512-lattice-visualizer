@@ -1,9 +1,3 @@
-/**
- * @fileoverview Educational Panel Component
- * @description Interactive educational content for Kyber-512
- * @author Doctorate Level Implementation
- */
-
 import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CryptoOperation } from '../../core/models/kyber.types';
@@ -20,9 +14,6 @@ interface EducationalContent {
   securityNote?: string;
 }
 
-/**
- * Component providing educational explanations
- */
 @Component({
   selector: 'app-educational-panel',
   standalone: true,
@@ -39,25 +30,23 @@ interface EducationalContent {
               d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
             />
           </svg>
-          Modo Educativo
+          Educational mode
         </h3>
         <button
           (click)="toggleExpanded()"
           class="text-xs text-slate-400 hover:text-cyan-400 transition-colors"
         >
-          {{ isExpanded ? 'Contraer' : 'Expandir' }}
+          {{ isExpanded ? 'Collapse' : 'Expand' }}
         </button>
       </div>
 
       @if (content) {
       <div class="space-y-4">
-        <!-- Header -->
         <div class="border-l-4 border-cyan-600 pl-3">
           <h4 class="text-sm font-bold text-white">{{ content.title }}</h4>
           <p class="text-xs text-slate-400 mt-1">{{ content.subtitle }}</p>
         </div>
 
-        <!-- Concepts -->
         @if (isExpanded) {
         <div class="space-y-3">
           @for (concept of content.concepts; track concept.label) {
@@ -91,7 +80,6 @@ interface EducationalContent {
           }
         </div>
 
-        <!-- Security Note -->
         @if (content.securityNote) {
         <div class="security-note">
           <div class="flex items-center gap-2 mb-2">
@@ -108,7 +96,7 @@ interface EducationalContent {
                 d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
               />
             </svg>
-            <span class="text-xs font-bold text-yellow-400">Nota de Seguridad</span>
+            <span class="text-xs font-bold text-yellow-400">Security note</span>
           </div>
           <p class="text-xs text-slate-300 leading-relaxed">{{ content.securityNote }}</p>
         </div>
@@ -116,7 +104,7 @@ interface EducationalContent {
       </div>
       } @else {
       <div class="text-xs text-slate-500 italic text-center py-8">
-        Ejecuta una operación para ver contenido educativo
+        Run an operation to view educational content
       </div>
       }
     </div>
@@ -163,112 +151,112 @@ export class EducationalPanelComponent {
 
   private educationalContent: Record<CryptoOperation, EducationalContent> = {
     [CryptoOperation.KEY_GENERATION]: {
-      title: 'Generación de Llaves en Kyber-512',
-      subtitle: 'Fundamentos matemáticos del Key Encapsulation Mechanism',
+      title: 'Kyber-512 key generation',
+      subtitle: 'Mathematical foundations of key encapsulation',
       concepts: [
         {
-          label: 'Anillo Polinómico R = ℤq[X]/(X^N + 1)',
+          label: 'Polynomial ring R = ℤq[X]/(X^N + 1)',
           description:
-            'Kyber opera en el anillo de polinomios módulo X^256 + 1 con coeficientes en ℤ3329. Este anillo ciclotómico proporciona estructura algebraica eficiente para operaciones criptográficas.',
+            'Kyber operates in the ring of polynomials modulo X^256 + 1 with coefficients in ℤ3329. This cyclotomic ring provides an algebraic structure for efficient cryptographic operations.',
           formula: 'R = ℤ₃₃₂₉[X]/(X²⁵⁶ + 1)',
           importance: 'high',
         },
         {
-          label: 'Matriz Pública A (K×K)',
+          label: 'Public matrix A (K×K)',
           description:
-            'Matriz de polinomios uniformemente aleatorios generada a partir de una semilla pública. En Kyber-512, K=2, resultando en una matriz 2×2.',
+            'A matrix of uniformly random polynomials generated from a public seed. Kyber-512 uses K=2, giving a 2×2 matrix.',
           formula: 'A ∈ Rq^(K×K)',
           importance: 'high',
         },
         {
-          label: 'Distribución Binomial Centrada (CBD)',
+          label: 'Centered binomial distribution (CBD)',
           description:
-            'Los secretos y errores se muestrean de CBD con parámetro η=2. Esto garantiza coeficientes pequeños mientras mantiene suficiente entropía para seguridad.',
+            'Secrets and errors are sampled from a CBD with parameter η=2. This keeps coefficients small while retaining sufficient entropy for security.',
           formula: 's, e ← CBD(η=2) ⇒ coef ∈ {-2,-1,0,1,2}',
           importance: 'high',
         },
         {
-          label: 'Llave Pública t = As + e',
+          label: 'Public key t = As + e',
           description:
-            'La llave pública se calcula multiplicando la matriz A por el secreto s y añadiendo error e. Esta construcción oculta s mediante el problema LWE.',
+            'The public key is computed by multiplying matrix A by secret s and adding error e. This construction hides s through the LWE problem.',
           formula: 't = A·s + e ∈ Rq^K',
           importance: 'medium',
         },
       ],
       securityNote:
-        'La seguridad de Kyber se basa en Module-LWE (Learning With Errors sobre módulos), considerado resistente a ataques cuánticos. NIST estima seguridad equivalente a AES-128 (Nivel 1) para Kyber-512.',
+        'Kyber relies on Module Learning With Errors (Module-LWE), which is believed to resist quantum attacks. NIST places Kyber-512 in security category 1, which uses AES-128 as a benchmark.',
     },
     [CryptoOperation.ENCRYPTION]: {
-      title: 'Encriptación de Mensaje',
-      subtitle: 'Encapsulación de clave usando llave pública',
+      title: 'Message encryption',
+      subtitle: 'Key encapsulation with the public key',
       concepts: [
         {
-          label: 'Codificación del Mensaje',
+          label: 'Message encoding',
           description:
-            'El bit m se codifica como el primer coeficiente de un polinomio: m=0 → 0, m=1 → ⌊q/2⌋ = 1664. Esto maximiza la distancia entre valores para robustez contra ruido.',
+            'The bit m is encoded as the first coefficient of a polynomial: m=0 → 0, m=1 → ⌊q/2⌋ = 1664. This maximizes the distance between the values to tolerate noise.',
           formula: 'encode(m) = m·⌊q/2⌋·(1) ∈ Rq',
           importance: 'high',
         },
         {
-          label: 'Vectores Aleatorios r, e₁, e₂',
+          label: 'Random samples r, e₁, e₂',
           description:
-            'Se generan nuevos vectores de ruido usando CBD. Estos introducen aleatoriedad fresca en cada encriptación, garantizando seguridad IND-CCA.',
+            'New noise samples drawn from the CBD introduce fresh randomness for each encryption, ensuring IND-CCA security.',
           formula: 'r, e₁ ← CBD(η), e₂ ← CBD(η)',
           importance: 'medium',
         },
         {
-          label: 'Componente u del Ciphertext',
+          label: 'Ciphertext component u',
           description:
-            'Primera parte del ciphertext calculada como u = A^T·r + e₁. Esto "oculta" el vector aleatorio r usando la matriz pública A.',
+            'The first ciphertext component is computed as u = A^T·r + e₁. This hides the random vector r using the public matrix A.',
           formula: 'u = Aᵀ·r + e₁ ∈ Rq^K',
           importance: 'high',
         },
         {
-          label: 'Componente v del Ciphertext',
+          label: 'Ciphertext component v',
           description:
-            'Segunda parte que lleva el mensaje codificado: v = t^T·r + e₂ + encode(m). El mensaje queda protegido por el producto interno con la llave pública.',
+            'The second component carries the encoded message: v = t^T·r + e₂ + encode(m). The inner product with the public key protects the message.',
           formula: 'v = tᵀ·r + e₂ + encode(m) ∈ Rq',
           importance: 'high',
         },
       ],
       securityNote:
-        'El ciphertext (u, v) es indistinguible de uniforme bajo el problema Module-LWE. Cada encriptación usa ruido fresco, garantizando semántica segura contra adversarios cuánticos.',
+        'Under the Module-LWE assumption, the ciphertext (u, v) is indistinguishable from uniform. Each encryption uses fresh noise, ensuring semantic security against quantum adversaries.',
     },
     [CryptoOperation.DECRYPTION]: {
-      title: 'Desencriptación de Ciphertext',
-      subtitle: 'Recuperación del mensaje usando llave secreta',
+      title: 'Ciphertext decryption',
+      subtitle: 'Message recovery with the secret key',
       concepts: [
         {
-          label: 'Producto Interno s^T·u',
+          label: 'Inner product s^T·u',
           description:
-            'El primer paso calcula s^T·u = s^T(A^T·r + e₁). Expandiendo: s^T·A^T·r + s^T·e₁. Este término aproxima t^T·r debido a que t ≈ As.',
+            'The first step computes s^T·u = s^T(A^T·r + e₁), which expands to s^T·A^T·r + s^T·e₁. This term approximates t^T·r because t ≈ As.',
           formula: 'sᵀ·u = sᵀ·Aᵀ·r + sᵀ·e₁',
           importance: 'high',
         },
         {
-          label: "Mensaje Ruidoso m' = v - s^T·u",
+          label: "Noisy message m' = v - s^T·u",
           description:
-            "Restando s^T·u de v: m' = (t^T·r + e₂ + m) - (s^T·A^T·r + s^T·e₁). Dado que t ≈ As, los términos principales se cancelan, dejando m más ruido.",
-          formula: "m' = v - sᵀ·u = encode(m) + ruido_total",
+            "Subtracting s^T·u from v gives m' = (t^T·r + e₂ + m) - (s^T·A^T·r + s^T·e₁). Because t ≈ As, the main terms cancel, leaving m plus noise.",
+          formula: "m' = v - sᵀ·u = encode(m) + total_noise",
           importance: 'high',
         },
         {
-          label: 'Umbral de Decodificación',
+          label: 'Decoding threshold',
           description:
-            "Se compara el coeficiente m'[0] con umbrales ⌊q/4⌋ y ⌊3q/4⌋. Si está en [⌊q/4⌋, ⌊3q/4⌋], se decodifica como 1; de lo contrario, como 0.",
-          formula: "m = 1 si m'[0] ∈ (832, 2496), sino 0",
+            "Compare the coefficient m'[0] with the thresholds ⌊q/4⌋ and ⌊3q/4⌋. A value in [⌊q/4⌋, ⌊3q/4⌋] decodes to 1. All other values decode to 0.",
+          formula: "m = 1 if m'[0] ∈ (832, 2496), otherwise 0",
           importance: 'high',
         },
         {
-          label: 'Análisis del Ruido Total',
+          label: 'Total noise analysis',
           description:
-            'El ruido acumulado es e_total = e₂ + s^T·e₁ - e^T·r. Por CBD, este ruido es suficientemente pequeño para no cruzar los umbrales de decodificación con alta probabilidad.',
-          formula: '||e_total||∞ < ⌊q/4⌋ con prob ≈ 1 - 2^(-128)',
+            'The total noise is e_total = e₂ + s^T·e₁ - e^T·r. CBD sampling makes the noise small enough that it is unlikely to cross the decoding thresholds.',
+          formula: '||e_total||∞ < ⌊q/4⌋ with probability ≈ 1 - 2^(-128)',
           importance: 'medium',
         },
       ],
       securityNote:
-        'La probabilidad de error de decodificación en Kyber-512 es < 2^(-139), garantizando correctitud práctica. El análisis de ruido es crucial para la seguridad y correctitud del esquema.',
+        'The decoding error probability in Kyber-512 is < 2^(-139), ensuring practical correctness. Noise analysis is essential to the security and correctness of the scheme.',
     },
   };
 

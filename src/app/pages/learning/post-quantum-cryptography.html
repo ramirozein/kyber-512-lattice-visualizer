@@ -1,0 +1,100 @@
+<app-lesson-article [lesson]="lesson">
+  <section aria-labelledby="lwe">
+    <h2 id="lwe">Equations with a small error</h2>
+    <p>
+      In modular arithmetic, an equation can give you an exact clue about a secret value.
+      If each equation contains a small unknown error, the clue becomes approximate.
+      The <em>Learning With Errors</em> (LWE) problem, formulated by Oded Regev, asks how
+      to learn from many such equations.
+    </p>
+    <p>
+      Module-LWE is a structured variant that works with vectors of polynomials.
+      The security of ML-KEM is related to the difficulty of this problem.
+    </p>
+  </section>
+
+  <section class="exercise" aria-labelledby="recover">
+    <h2 id="recover">How much noise can a bit tolerate?</h2>
+    <p>
+      In this rounding model, bit 0 is placed at position 0 and bit 1 at position 8.
+      Add noise and find the closest reference point by following the circle.
+      Try bit 0 with noise values of −1, +4, and +5.
+    </p>
+    <div class="exercise-with-wheel">
+      <div class="modular-wheel" aria-hidden="true">
+        @for (position of positions; track position) {
+          <span class="wheel-position" [style.--angle]="position * 360 / positions.length + 'deg'"
+            [class.reference-point]="position === 0 || position === onePosition"
+            [class.selected]="position === received()">{{ position }}</span>
+        }
+      </div>
+      <div class="wheel-controls">
+        <div class="exercise-controls">
+          <label class="exercise-control">
+            Sent bit
+            <select #bitSelect (change)="bit.set(bitSelect.selectedIndex)">
+              <option>0</option>
+              <option>1</option>
+            </select>
+          </label>
+          <label class="exercise-control">
+            Noise (−6 to 6)
+            <input #noiseInput type="range" min="-6" max="6" [value]="noise()"
+              (input)="noise.set(noiseInput.valueAsNumber)" />
+          </label>
+        </div>
+        <div class="exercise-result" role="status">
+          <p>{{ encoded() }} + ({{ noise() }}) ≡ <strong>{{ received() }}</strong> (modulo 16).</p>
+          <p>Distance to 0: {{ distanceToZero() }}. Distance to 8: {{ distanceToOne() }}.</p>
+          @if (recovered() === null) {
+            <p><strong>Ambiguous result.</strong> Both distances are equal.</p>
+          } @else {
+            <p>
+              Recovered bit: <strong>{{ recovered() }}</strong>.
+              {{ recovered() === bit() ? 'Matches the sent bit.' : 'Noise changed the result.' }}
+            </p>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="ml-kem">
+    <h2 id="ml-kem">From CRYSTALS-Kyber to ML-KEM</h2>
+    <p>
+      A key encapsulation mechanism (KEM) lets two parties establish a shared secret key over a
+      public channel. They can then use the key with a symmetric algorithm to protect
+      their messages.
+    </p>
+    <p>
+      NIST published ML-KEM, which is based on CRYSTALS-Kyber, in FIPS 203.
+      In the laboratory, you can see how a bit is encrypted and recovered using polynomials
+      with 256 coefficients modulo 3329. The shared key spheres represent the conceptual
+      step from that encryption to the KEM.
+    </p>
+  </section>
+
+  <section class="references" aria-labelledby="pqc-sources">
+    <h2 id="pqc-sources">References</h2>
+    <ul>
+      <li>
+        <a href="https://cims.nyu.edu/~regev/papers/qcrypto.pdf">
+          Oded Regev, <cite>On Lattices, Learning with Errors, Random Linear Codes, and Cryptography</cite>
+        </a>
+      </li>
+      <li>
+        <a href="https://pq-crystals.org/kyber/data/kyber-specification-round3-20210804.pdf">
+          CRYSTALS-Kyber team, <cite>Algorithm Specifications and Supporting Documentation</cite>
+          (v3.02, 2021)
+        </a>
+        · Roberto Avanzi, Joppe Bos, Léo Ducas, Eike Kiltz, Tancrède Lepoint, Vadim Lyubashevsky,
+        John M. Schanck, Peter Schwabe, Gregor Seiler, and Damien Stehlé.
+      </li>
+      <li>
+        <a href="https://csrc.nist.gov/pubs/fips/203/final">
+          NIST, <cite>Module-Lattice-Based Key-Encapsulation Mechanism Standard</cite> (FIPS 203, 2024)
+        </a>
+      </li>
+    </ul>
+  </section>
+</app-lesson-article>

@@ -1,4 +1,6 @@
-/* Global styles for CRYSTALS-Kyber 3D Visualization */
+@use '@angular/material' as mat;
+@use './app/components/ui/icons/icon-label';
+@use './app/content/lesson-article/lesson-content';
 
 * {
   margin: 0;
@@ -6,10 +8,149 @@
   box-sizing: border-box;
 }
 
-html, body {
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
-  background: #000000;
+:root {
+  --app-font: system-ui, sans-serif;
+  --display-font: Georgia, 'Times New Roman', serif;
+  --paper: #f9fbfe;
+  --paper-raised: #fff;
+  --paper-tint: #edf3fb;
+  --paper-outline: #ccd9e8;
+  --ink: #111;
+  --blue: #3c8eff;
+  --blue-surface: #b9d7ff;
+  --blue-ink: #2056a5;
+  --blue-outline: #687f9b;
+  --gold: #9b6d36;
+  --gold-on-black: #c99a5b;
+  --coal: #101113;
+  --coal-outline: #3b414d;
+  --on-coal: #f3f6fb;
+
+  @include mat.theme((
+    color: mat.$blue-palette,
+    typography: (
+      plain-family: var(--app-font),
+      brand-family: var(--app-font),
+    ),
+    density: 0,
+  ));
+}
+
+.platform,
+.kyber-lab,
+.not-found {
+  color-scheme: light;
+
+  @include mat.theme-overrides((
+    primary: var(--blue-ink),
+    on-primary: var(--paper-raised),
+    surface: var(--paper),
+    on-surface: var(--ink),
+    on-surface-variant: var(--ink),
+    surface-container-highest: var(--paper-raised),
+    outline: var(--blue-outline),
+    outline-variant: var(--paper-outline),
+  ));
+
+  @include mat.button-overrides((
+    filled-container-color: var(--blue),
+    filled-label-text-color: var(--ink),
+    filled-state-layer-color: var(--ink),
+    filled-container-shape: 2px,
+    filled-container-height: 48px,
+    filled-horizontal-padding: 20px,
+    filled-label-text-size: 0.875rem,
+    filled-label-text-weight: 600,
+    outlined-container-shape: 2px,
+    outlined-container-height: 48px,
+    outlined-horizontal-padding: 20px,
+    outlined-label-text-size: 0.875rem,
+    outlined-label-text-weight: 600,
+    outlined-label-text-color: var(--ink),
+    outlined-outline-color: var(--mat-sys-outline),
+  ));
+
+  @include mat.card-overrides((
+    filled-container-shape: 0,
+    outlined-container-shape: 0,
+    outlined-container-color: var(--paper-raised),
+  ));
+
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font-family: var(--app-font);
+  line-height: 1.5;
+
+  :focus-visible {
+    outline: 2px solid var(--focus-color, var(--blue-ink));
+    outline-offset: 3px;
+  }
+
+  .page-width {
+    inline-size: min(100% - 2 * clamp(1rem, 5vw, 5rem), 76rem);
+    margin-inline: auto;
+  }
+}
+
+.platform {
+  :where(a:not([matButton])) {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--blue-outline);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  :where(a:not([matButton]):is(:hover, :focus-visible)) {
+    text-decoration-color: currentColor;
+  }
+}
+
+.platform,
+.not-found {
+  .document {
+    max-inline-size: 76rem;
+    padding-block: clamp(3rem, 9vw, 7rem);
+
+    h1 {
+      max-inline-size: 26ch;
+      margin-block-end: 1.5rem;
+      font-family: var(--display-font);
+      font-size: clamp(2rem, 6vw, 4.5rem);
+      line-height: 1.12;
+      font-weight: 400;
+      overflow-wrap: anywhere;
+    }
+
+    h2 {
+      margin-block: 2rem 0.5rem;
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+
+    p {
+      max-inline-size: 64ch;
+      overflow-wrap: anywhere;
+    }
+
+    .document-action {
+      margin-block-start: 1.5rem;
+    }
+  }
+}
+
+.kyber-lab {
+  --button-min-size: 2.75rem;
+
+  @include mat.button-overrides((
+    filled-container-height: 44px,
+    filled-horizontal-padding: 16px,
+    outlined-container-height: 44px,
+    outlined-horizontal-padding: 16px,
+  ));
+
+  @include mat.progress-bar-overrides((
+    active-indicator-color: var(--blue-ink),
+    track-color: var(--paper-outline),
+  ));
 }
