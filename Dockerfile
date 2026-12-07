@@ -1,15 +1,15 @@
-FROM node:26-alpine AS build
+FROM bun:1.4.2-alpine AS build
 
 WORKDIR /app
 
-COPY package.json package-lock.json ./
-RUN npm ci
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile
 
 COPY angular.json tsconfig.json tsconfig.app.json .postcssrc.json ./
 COPY src ./src
 COPY public ./public
 
-RUN npm run build
+RUN bun run build
 
 
 FROM oven/bun:1.4.2-alpine
