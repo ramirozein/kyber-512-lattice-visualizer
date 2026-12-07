@@ -1,0 +1,116 @@
+.hero {
+  --focus-color: var(--blue);
+
+  background: var(--coal);
+  color: var(--on-coal);
+  border-block-end: 1px solid var(--coal-outline);
+}
+
+.hero-content {
+  display: grid;
+  gap: clamp(2rem, 4vw, 4rem);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: center;
+  padding-block: clamp(3.25rem, 5vw, 5rem) clamp(1.75rem, 3vw, 3rem);
+}
+
+h1,
+.formula {
+  font-family: var(--display-font);
+  font-weight: 400;
+}
+
+h1 {
+  font-size: clamp(2.125rem, 5.35vw, 5.5rem);
+  letter-spacing: -0.055em;
+  line-height: 1.04;
+  overflow-wrap: anywhere;
+
+  em {
+    display: block;
+    font-weight: 400;
+  }
+}
+
+.hero p {
+  max-inline-size: 43ch;
+  margin-block: 1.5rem 2rem;
+  font-size: clamp(1rem, 1.5vw, 1.125rem);
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+
+.equation {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: clamp(2rem, 7vw, 7rem);
+  align-items: center;
+  border-block-start: 1px solid var(--coal-outline);
+  padding-block-start: 1.5rem;
+}
+
+figcaption {
+  color: var(--gold-on-black);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.formula {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+dl {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+
+  div {
+    padding-inline-start: 1rem;
+    border-inline-start: 1px solid var(--coal-outline);
+  }
+}
+
+dt {
+  color: var(--gold-on-black);
+  font-family: var(--display-font);
+  font-size: 1.125rem;
+}
+
+dd {
+  font-size: 0.875rem;
+}
+
+@media (max-width: 48rem) {
+  .hero-content {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.25rem, 4vw, 2rem);
+    padding-block-start: clamp(2rem, 6vw, 3.25rem);
+  }
+
+  h1 {
+    font-size: clamp(2.125rem, 8vw, 4.5rem);
+  }
+
+  app-quantum-computer {
+    inline-size: min(100%, 32rem);
+    justify-self: center;
+  }
+
+  .equation {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  dl {
+    grid-area: auto;
+    margin-block-start: 1rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

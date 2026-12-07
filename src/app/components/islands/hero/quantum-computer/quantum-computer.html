@@ -1,0 +1,27 @@
+<figure>
+  <svg #surface class="drawing" [class.grabbing]="drag()" viewBox="0 0 520 490"
+       role="img"
+       aria-label="A quantum computer's open cryostat, with gold cooling plates and signal cables descending to the processor."
+       (pointerdown)="startDrag($event, surface)" (pointermove)="movePointer($event, surface)"
+       (pointerup)="endDrag($event)" (pointercancel)="endDrag($event)"
+       (lostpointercapture)="endDrag($event)" (pointerleave)="leaveSurface()">
+    <defs>
+      @for (gradient of gradients; track gradient.id) {
+        <linearGradient [attr.id]="gradient.id">
+          @for (stop of gradient.stops; track stop.offset) {
+            <stop [attr.offset]="stop.offset" [attr.stop-color]="stop.color"/>
+          }
+        </linearGradient>
+      }
+    </defs>
+    <g fill-rule="evenodd" stroke-linejoin="round" stroke-linecap="round">
+      @for (path of paths(); track $index) {
+        <path [attr.d]="path.d" [attr.fill]="path.fill" [attr.stroke]="path.stroke"
+              [attr.stroke-width]="path.width"/>
+      }
+    </g>
+  </svg>
+  <figcaption>
+    <span>Quantum computer <span class="separator" aria-hidden="true">/</span> Cryostat</span>
+  </figcaption>
+</figure>

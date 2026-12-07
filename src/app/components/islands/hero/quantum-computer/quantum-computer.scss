@@ -1,0 +1,69 @@
+:host,
+.drawing {
+  display: block;
+  min-inline-size: 0;
+}
+
+.drawing {
+  inline-size: 100%;
+  block-size: auto;
+  background: radial-gradient(ellipse at 50% 42%, rgb(218 174 98 / 6%), transparent 64%);
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+
+  &.grabbing {
+    cursor: grabbing;
+  }
+
+  > g {
+    pointer-events: none;
+  }
+}
+
+figcaption,
+.controls,
+button {
+  display: flex;
+  align-items: center;
+}
+
+figcaption {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  padding-block: 0.375rem;
+  border-block-start: 1px solid var(--coal-outline);
+  color: #d4d2cb;
+  font-size: 0.75rem;
+}
+
+.separator {
+  margin-inline: 0.375rem;
+  color: var(--gold-on-black);
+}
+
+.hint {
+  margin-inline-end: 0.5rem;
+  color: #aba9a2;
+}
+
+button {
+  justify-content: center;
+  min-inline-size: 2.5rem;
+  min-block-size: 2.5rem;
+  border: 1px solid var(--coal-outline);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+
+  + button {
+    margin-inline-start: -1px;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--on-coal);
+    background: rgb(255 255 255 / 7%);
+  }
+}

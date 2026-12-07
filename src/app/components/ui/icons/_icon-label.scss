@@ -1,0 +1,10 @@
+.icon-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  > :is(svg, img) {
+    display: block;
+    flex: none;
+  }
+}

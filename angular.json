@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "modelo-cifrado": {
+    "kyber-512-lattice-visualizer": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -63,10 +63,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "modelo-cifrado:build:production"
+              "buildTarget": "kyber-512-lattice-visualizer:build:production"
             },
             "development": {
-              "buildTarget": "modelo-cifrado:build:development"
+              "buildTarget": "kyber-512-lattice-visualizer:build:development"
             }
           },
           "defaultConfiguration": "development"

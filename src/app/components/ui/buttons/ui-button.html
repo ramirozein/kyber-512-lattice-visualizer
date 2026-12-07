@@ -1,0 +1,9 @@
+@if (link() !== undefined) {
+  <a [matButton]="appearance()" [routerLink]="link()" [fragment]="fragment()">
+    {{ text() }}
+  </a>
+} @else {
+  <button type="button" [matButton]="appearance()" [disabled]="disabled()" (click)="press()">
+    {{ text() }}
+  </button>
+}

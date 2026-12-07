@@ -1,4 +1,4 @@
-FROM node:24-alpine AS build
+FROM node:26-alpine AS build
 
 WORKDIR /app
 
@@ -16,11 +16,11 @@ FROM oven/bun:1.4.2-alpine
 
 WORKDIR /app
 
-COPY docker/serve.mjs ./
-COPY --from=build /app/dist/modelo-cifrado/browser ./browser
+COPY scripts/serve.mjs ./
+COPY --from=build /app/dist/kyber-512-lattice-visualizer/browser ./browser
 
-ENV NODE_ENV=production PORT=8080
-EXPOSE 8080
-USER bun
+ENV NODE_ENV=production PORT=3000
+EXPOSE 3000
+USER kyber
 
 CMD ["bun", "serve.mjs"]

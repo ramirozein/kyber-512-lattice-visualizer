@@ -1,0 +1,86 @@
+<app-lesson-article [lesson]="lesson">
+  <section aria-labelledby="qubit">
+    <h2 id="qubit">What you can measure in a qubit</h2>
+    <p>
+      A qubit can be in a superposition of the states we write as |0⟩ and |1⟩.
+      Each state has a weight called an amplitude. Measuring in this basis gives 0 or 1.
+      The probability of each outcome is the squared magnitude of its amplitude.
+    </p>
+    <p>
+      In this example, the amplitudes are signed real numbers. The H gate, called
+      Hadamard, combines the two amplitudes. The Z gate preserves the amplitude of |0⟩
+      and flips the sign of the amplitude of |1⟩. The sign affects how the amplitudes add or cancel when H is applied.
+    </p>
+  </section>
+
+  <section class="exercise" aria-labelledby="interference">
+    <h2 id="interference">Compare two interference paths</h2>
+    <p>
+      Each circuit starts in |0⟩. The arrows show the order of the gates.
+      Compare H with H → Z, then see what happens when you add a final H to each circuit.
+    </p>
+    <label class="exercise-control">
+      Circuit
+      <select #circuitSelect (change)="selectedCircuit.set(circuitSelect.selectedIndex)">
+        @for (option of circuits; track option.title) {
+          <option>{{ option.title }}</option>
+        }
+      </select>
+    </label>
+    @if (circuit(); as result) {
+      <div class="exercise-result" role="status">
+        <p>
+          Amplitudes of |0⟩ and |1⟩:
+          <strong>{{ result.amplitudes[0] }}</strong> and <strong>{{ result.amplitudes[1] }}</strong>.
+        </p>
+        <div class="probabilities">
+          <span>Measure 0</span>
+          <meter aria-hidden="true" min="0" max="100" [value]="result.probabilities[0]"></meter>
+          <strong>{{ result.probabilities[0] }} %</strong>
+          <span>Measure 1</span>
+          <meter aria-hidden="true" min="0" max="100" [value]="result.probabilities[1]"></meter>
+          <strong>{{ result.probabilities[1] }} %</strong>
+        </div>
+        <p>{{ result.explanation }}</p>
+      </div>
+    }
+  </section>
+
+  <section aria-labelledby="shor">
+    <h2 id="shor">Why this matters for cryptography</h2>
+    <p>
+      In 1994, Peter Shor showed that a sufficiently powerful quantum computer could
+      factor integers and compute discrete logarithms efficiently. Factoring makes it
+      possible to recover RSA private keys. Discrete logarithms make it possible to recover
+      the exponents used in a Diffie–Hellman exchange.
+    </p>
+    <p>
+      The exercise shows how interference in a quantum circuit can reinforce certain
+      outcomes. Shor’s algorithm uses a more elaborate circuit to find information about
+      a period. NASA’s QuAIL laboratory studies quantum computing algorithms and
+      applications.
+    </p>
+  </section>
+
+  <section class="references" aria-labelledby="quantum-sources">
+    <h2 id="quantum-sources">References</h2>
+    <ul>
+      <li>
+        <a href="https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information/single-systems/quantum-information">
+          John Watrous, <cite>Basics of Quantum Information</cite>
+        </a>
+        · IBM Quantum Learning.
+      </li>
+      <li>
+        <a href="https://klein.mit.edu/~shor/papers/algsfqc-dlf.pdf">
+          Peter Shor, <cite>Algorithms for Quantum Computation: Discrete Logarithms and Factoring</cite> (1994)
+        </a>
+      </li>
+      <li>
+        <a href="https://www.nasa.gov/intelligent-systems-division/discovery-and-systems-health/nasa-quail/">
+          NASA, Quantum Application and Information Laboratory (QuAIL)
+        </a>
+      </li>
+    </ul>
+  </section>
+</app-lesson-article>

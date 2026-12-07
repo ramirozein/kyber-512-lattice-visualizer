@@ -21,7 +21,7 @@ LICENSE
 .editorconfig
 
 Dockerfile*
-docker-compose*.yml
+compose.yml
 docker-compose*.yaml
 .dockerignore
 

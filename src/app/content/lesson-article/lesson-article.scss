@@ -1,0 +1,20 @@
+.lesson-hero {
+  background: var(--blue-surface);
+  padding-block: clamp(3rem, 7vw, 6rem);
+
+  h1 {
+    margin-block: 1rem;
+    font-family: var(--display-font);
+    font-size: clamp(2rem, 6vw, 5rem);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.045em;
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    max-inline-size: 54ch;
+    font-size: clamp(1rem, 2.5vw, 1.125rem);
+    line-height: 1.65;
+  }
+}

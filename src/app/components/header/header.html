@@ -1,0 +1,30 @@
+<header class="site-header">
+  <mat-toolbar>
+    <div class="page-width header-content" (keydown.escape)="closeMenu(menuToggle)">
+      <a class="wordmark icon-label" routerLink="/" (click)="closeMenu(menuToggle)">
+        Ciphermath
+      </a>
+      <button
+        #menuToggle
+        class="menu-toggle"
+        type="button"
+        [attr.aria-label]="menuOpen() ? 'Close navigation' : 'Open navigation'"
+        [attr.aria-expanded]="menuOpen()"
+        aria-controls="main-navigation"
+        (click)="menuOpen.set(!menuOpen())"
+      >
+        @if (menuOpen()) {
+          <svg lucideX [size]="24" aria-hidden="true"></svg>
+        } @else {
+          <svg lucideMenu [size]="24" aria-hidden="true"></svg>
+        }
+      </button>
+      <nav id="main-navigation" aria-label="Main navigation" [class.open]="menuOpen()">
+        <a routerLink="/" fragment="foundations" (click)="closeMenu(menuToggle)">Foundations</a>
+        <a routerLink="/" fragment="project" (click)="closeMenu(menuToggle)">Project</a>
+        <a routerLink="/" fragment="references" (click)="closeMenu(menuToggle)">References</a>
+        <a routerLink="/kyber-512-lattice-visualizer" (click)="closeMenu(menuToggle)">Laboratory</a>
+      </nav>
+    </div>
+  </mat-toolbar>
+</header>

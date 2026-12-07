@@ -1,4 +1,6 @@
 @use '@angular/material' as mat;
+@use './app/components/ui/icons/icon-label';
+@use './app/content/lesson-article/lesson-content';
 
 * {
   margin: 0;
@@ -6,27 +8,23 @@
   box-sizing: border-box;
 }
 
-.secondary-button {
-  background-color: #fff;
-}
-
-.icon-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-
-  > :is(svg, img) {
-    display: block;
-    flex: none;
-  }
-}
-
 :root {
-  --app-font: 'IBM Plex Sans', system-ui, sans-serif;
-  --shell-background: #161616;
-  --shell-text: #f4f4f4;
-  --shell-outline: #393939;
-  --shell-focus: #a6c8ff;
+  --app-font: system-ui, sans-serif;
+  --display-font: Georgia, 'Times New Roman', serif;
+  --paper: #f9fbfe;
+  --paper-raised: #fff;
+  --paper-tint: #edf3fb;
+  --paper-outline: #ccd9e8;
+  --ink: #111;
+  --blue: #3c8eff;
+  --blue-surface: #b9d7ff;
+  --blue-ink: #2056a5;
+  --blue-outline: #687f9b;
+  --gold: #9b6d36;
+  --gold-on-black: #c99a5b;
+  --coal: #101113;
+  --coal-outline: #3b414d;
+  --on-coal: #f3f6fb;
 
   @include mat.theme((
     color: mat.$blue-palette,
@@ -38,79 +36,90 @@
   ));
 }
 
-.platform {
+.platform,
+.kyber-lab,
+.not-found {
   color-scheme: light;
 
   @include mat.theme-overrides((
-    primary: #0072c6,
-    on-primary: #fff,
-    surface: #f4f4f4,
-    on-surface: #161616,
-    on-surface-variant: #525252,
-    surface-container-highest: #fff,
-    outline: #8d8d8d,
-    outline-variant: #c6c6c6,
+    primary: var(--blue-ink),
+    on-primary: var(--paper-raised),
+    surface: var(--paper),
+    on-surface: var(--ink),
+    on-surface-variant: var(--ink),
+    surface-container-highest: var(--paper-raised),
+    outline: var(--blue-outline),
+    outline-variant: var(--paper-outline),
   ));
 
   @include mat.button-overrides((
-    filled-container-shape: 12px,
-    filled-container-height: 44px,
-    filled-horizontal-padding: 16px,
-    filled-label-text-size: 1rem,
+    filled-container-color: var(--blue),
+    filled-label-text-color: var(--ink),
+    filled-state-layer-color: var(--ink),
+    filled-container-shape: 2px,
+    filled-container-height: 48px,
+    filled-horizontal-padding: 20px,
+    filled-label-text-size: 0.875rem,
     filled-label-text-weight: 600,
-    outlined-container-shape: 12px,
-    outlined-container-height: 44px,
-    outlined-horizontal-padding: 16px,
-    outlined-label-text-size: 1rem,
+    outlined-container-shape: 2px,
+    outlined-container-height: 48px,
+    outlined-horizontal-padding: 20px,
+    outlined-label-text-size: 0.875rem,
     outlined-label-text-weight: 600,
-    outlined-label-text-color: #0072c6,
-    outlined-outline-color: #0072c6,
-    outlined-disabled-label-text-color: #525252,
-    outlined-disabled-outline-color: #8d8d8d,
+    outlined-label-text-color: var(--ink),
+    outlined-outline-color: var(--mat-sys-outline),
   ));
 
   @include mat.card-overrides((
     filled-container-shape: 0,
     outlined-container-shape: 0,
-    outlined-container-color: #fff,
+    outlined-container-color: var(--paper-raised),
   ));
-
-  --link: #0043ce;
 
   background: var(--mat-sys-surface);
   color: var(--mat-sys-on-surface);
   font-family: var(--app-font);
   line-height: 1.5;
 
-  :where(a:not([matButton])) {
-    color: var(--link);
-    text-underline-offset: 0.16em;
-  }
-
   :focus-visible {
-    outline: 2px solid var(--mat-sys-primary);
-    outline-offset: 2px;
-  }
-
-  p {
-    color: var(--mat-sys-on-surface-variant);
+    outline: 2px solid var(--focus-color, var(--blue-ink));
+    outline-offset: 3px;
   }
 
   .page-width {
-    inline-size: min(100% - 2 * clamp(1rem, 4vw, 4rem), 82rem);
+    inline-size: min(100% - 2 * clamp(1rem, 5vw, 5rem), 76rem);
     margin-inline: auto;
   }
+}
 
+.platform {
+  :where(a:not([matButton])) {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--blue-outline);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  :where(a:not([matButton]):is(:hover, :focus-visible)) {
+    text-decoration-color: currentColor;
+  }
+}
+
+.platform,
+.not-found {
   .document {
-    max-inline-size: 82rem;
+    max-inline-size: 76rem;
     padding-block: clamp(3rem, 9vw, 7rem);
 
     h1 {
       max-inline-size: 26ch;
       margin-block-end: 1.5rem;
-      font-size: clamp(2rem, 6vw, 3.75rem);
+      font-family: var(--display-font);
+      font-size: clamp(2rem, 6vw, 4.5rem);
       line-height: 1.12;
-      font-weight: 300;
+      font-weight: 400;
+      overflow-wrap: anywhere;
     }
 
     h2 {
@@ -121,6 +130,7 @@
 
     p {
       max-inline-size: 64ch;
+      overflow-wrap: anywhere;
     }
 
     .document-action {
@@ -130,36 +140,17 @@
 }
 
 .kyber-lab {
-  @include mat.theme-overrides((
-    primary: #a6c8ff,
-    on-primary: #161616,
-    on-surface: #f4f4f4,
-    on-surface-variant: #c6c6c6,
-    outline: #8d8d8d,
-  ));
+  --button-min-size: 2.75rem;
 
   @include mat.button-overrides((
-    filled-container-color: #0072c6,
-    filled-label-text-color: #fff,
-    filled-state-layer-color: #fff,
-    filled-container-shape: 12px,
     filled-container-height: 44px,
     filled-horizontal-padding: 16px,
-    filled-label-text-size: 1rem,
-    filled-label-text-weight: 600,
-    outlined-container-shape: 12px,
     outlined-container-height: 44px,
     outlined-horizontal-padding: 16px,
-    outlined-label-text-size: 1rem,
-    outlined-label-text-weight: 600,
-    outlined-label-text-color: #0072c6,
-    outlined-outline-color: #0072c6,
-    outlined-disabled-label-text-color: #525252,
-    outlined-disabled-outline-color: #8d8d8d,
   ));
 
   @include mat.progress-bar-overrides((
-    active-indicator-color: #4589ff,
-    track-color: #525252,
+    active-indicator-color: var(--blue-ink),
+    track-color: var(--paper-outline),
   ));
 }

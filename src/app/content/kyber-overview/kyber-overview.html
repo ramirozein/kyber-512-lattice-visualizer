@@ -1,0 +1,69 @@
+<section class="page-width chapter" id="foundations" aria-labelledby="model-title">
+  <h2 id="model-title">From polynomials to a recovered bit</h2>
+  <div class="chapter-body">
+    <p>Kyber is a key encapsulation mechanism (KEM). The receiver generates a key pair.
+      The sender uses the public key to obtain a shared secret and a ciphertext, then sends
+      the ciphertext to the receiver. The receiver uses the private key to obtain the same
+      secret. The security of the scheme is studied in connection with the Module Learning
+      With Errors (Module-LWE) problem. <a href="#ref-kyber">[1]</a></p>
+    <p>The laboratory lets you step through the encryption inside that mechanism.
+      Kyber512 works with vectors of two polynomials. Each polynomial has 256 coefficients
+      reduced modulo 3329. In the scene, each ring represents a polynomial and each point
+      corresponds to one of its coefficients.</p>
+    <ol class="steps">
+      <li><strong>Generate keys.</strong> The model multiplies the matrix A by the secret s and adds a
+        small error e. The result t is part of the public information.</li>
+      <li><strong>Encrypt a bit.</strong> The sender encodes the bit in the first coefficient, using 0
+        for bit 0 and 1665 (half of 3329, rounded) for bit 1. The sender combines that value
+        with the public data and fresh noise to form the two ciphertext components, u and v.</li>
+      <li><strong>Recover the bit.</strong> The receiver computes v − sᵀu. The large terms cancel,
+        leaving the encoded value with residual noise. Whether the value is closer to zero
+        or half the modulus determines which bit was sent.</li>
+    </ol>
+    <p><a routerLink="/post-quantum-cryptography">Explore how much noise a bit can tolerate</a></p>
+    <p class="note">You can check whether the two bits match. The spheres representing the shared key
+      illustrate the additional KEM step. The ML-KEM standard is derived from Kyber and
+      introduces changes that NIST describes in Appendix C of FIPS 203. <a href="#ref-nist">[2]</a></p>
+  </div>
+</section>
+
+<section class="page-width chapter" id="project" aria-labelledby="project-title">
+  <h2 id="project-title">How the visualizer was built</h2>
+  <div class="chapter-body">
+    <p>A thesis on making CRYSTALS-Kyber more accessible helped inspire the visualizer.
+      The team mapped the flow of data in each phase and used those diagrams to design the
+      animations.</p>
+    <h3>From computation to the screen</h3>
+    <p>A TypeScript service generates the polynomials, computes the ciphertext, and recovers the bit.
+      The Angular component passes those values to the animation controller. Three.js draws the
+      coefficients, groups the polynomials into vectors and matrices, and moves the camera.
+      The activity log describes the same sequence in writing.
+      <a href="#ref-code">[3]</a></p>
+    <h3>What the tests cover</h3>
+    <p>The laboratory tests compare the coefficients of a polynomial in matrix A with the values
+      passed to its ring in the scene. They also run the simulation with bits 0 and 1 to check
+      that the recovered value matches the original.
+      <a href="https://github.com/ramirozein/kyber-512-lattice-visualizer/blob/650f7dc5cda6cb16f45132e46178ff38eade1117/src/app/kyber-visualization/kyber-visualization.component.spec.ts">View the laboratory tests</a></p>
+    <h3>Why the code is open source</h3>
+    <p>Readers can trace each figure to the operation that produced it, run the example locally,
+      and adapt the explanation for a class. The repository distributes the code under the
+      Apache 2.0 license.
+      <a href="https://github.com/ramirozein/kyber-512-lattice-visualizer">Explore the repository</a>
+      · <a href="https://github.com/ramirozein/kyber-512-lattice-visualizer/blob/HEAD/LICENSE">Read the license</a></p>
+  </div>
+</section>
+
+<section class="page-width chapter" id="references" aria-labelledby="sources-title">
+  <h2 id="sources-title">References</h2>
+  <ol class="sources">
+    <li id="ref-kyber">Avanzi, R. et al. (2021). <cite>CRYSTALS-Kyber, version 3.02</cite>.
+      Round 3 specification, § 1.
+      <a href="https://pq-crystals.org/kyber/data/kyber-specification-round3-20210804.pdf">Read the specification (PDF)</a></li>
+    <li id="ref-nist">National Institute of Standards and Technology (2024).
+      <cite>Module-Lattice-Based Key-Encapsulation Mechanism Standard</cite>. FIPS 203, §§ 5–8 and Appendix C.
+      <a href="https://csrc.nist.gov/pubs/fips/203/final">Read the standard and errata</a></li>
+    <li id="ref-code">Source code for the Kyber512 visualizer.
+      <a href="https://github.com/ramirozein/kyber-512-lattice-visualizer/blob/HEAD/src/app/core/services/kyber-crypto.service.ts">Polynomial operations</a>
+      · <a href="https://github.com/ramirozein/kyber-512-lattice-visualizer/tree/650f7dc5cda6cb16f45132e46178ff38eade1117/src/app/kyber-visualization">Scene and animations</a></li>
+  </ol>
+</section>
