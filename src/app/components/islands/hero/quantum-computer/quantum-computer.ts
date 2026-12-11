@@ -1,6 +1,7 @@
 import { afterNextRender, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import type { createAnimatable } from 'animejs/animatable';
 import { QUANTUM_GRADIENTS, renderCryostat } from './quantum-geometry';
+import { injectTranslator } from '../../../../core/i18n/locale';
 
 interface Drag {
   pointerId: number;
@@ -15,6 +16,7 @@ interface Drag {
   templateUrl: './quantum-computer.html',
 })
 export class QuantumComputer {
+  protected readonly t = injectTranslator();
   private readonly destroyRef = inject(DestroyRef);
   private readonly view = signal({ yaw: 0, tilt: 0 });
   private orbit?: ReturnType<typeof createAnimatable>;

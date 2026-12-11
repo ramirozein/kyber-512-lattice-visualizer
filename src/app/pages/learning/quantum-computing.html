@@ -1,26 +1,30 @@
 <app-lesson-article [lesson]="lesson">
   <section aria-labelledby="qubit">
-    <h2 id="qubit">What you can measure in a qubit</h2>
+    <h2 id="qubit">{{ t('What you can measure in a qubit', 'Qué puedes medir en un cúbit') }}</h2>
     <p>
-      A qubit can be in a superposition of the states we write as |0⟩ and |1⟩.
-      Each state has a weight called an amplitude. Measuring in this basis gives 0 or 1.
-      The probability of each outcome is the squared magnitude of its amplitude.
+      {{ t(
+        'A qubit can be in a superposition of the states we write as |0⟩ and |1⟩. Each state has a weight called an amplitude. Measuring in this basis gives 0 or 1. The probability of each outcome is the squared magnitude of its amplitude.',
+        'Un cúbit puede estar en una superposición de los estados que escribimos como |0⟩ y |1⟩. Cada estado tiene un peso llamado amplitud. Al medir en esta base se obtiene 0 o 1. La probabilidad de cada resultado es el cuadrado del módulo de su amplitud.'
+      ) }}
     </p>
     <p>
-      In this example, the amplitudes are signed real numbers. The H gate, called
-      Hadamard, combines the two amplitudes. The Z gate preserves the amplitude of |0⟩
-      and flips the sign of the amplitude of |1⟩. The sign affects how the amplitudes add or cancel when H is applied.
+      {{ t(
+        'In this example, the amplitudes are signed real numbers. The H gate, called Hadamard, combines the two amplitudes. The Z gate preserves the amplitude of |0⟩ and flips the sign of the amplitude of |1⟩. The sign affects how the amplitudes add or cancel when H is applied.',
+        'En este ejemplo, las amplitudes son números reales con signo. La compuerta H, llamada Hadamard, combina las dos amplitudes. La compuerta Z conserva la amplitud de |0⟩ e invierte el signo de la amplitud de |1⟩. El signo determina cómo se suman o se cancelan las amplitudes al aplicar H.'
+      ) }}
     </p>
   </section>
 
   <section class="exercise" aria-labelledby="interference">
-    <h2 id="interference">Compare two interference paths</h2>
+    <h2 id="interference">{{ t('Compare two interference paths', 'Compara dos secuencias de interferencia') }}</h2>
     <p>
-      Each circuit starts in |0⟩. The arrows show the order of the gates.
-      Compare H with H → Z, then see what happens when you add a final H to each circuit.
+      {{ t(
+        'Each circuit starts in |0⟩. The arrows show the order of the gates. Compare H with H → Z, then see what happens when you add a final H to each circuit.',
+        'Cada circuito comienza en |0⟩. Las flechas muestran el orden de las compuertas. Compara H con H → Z y observa qué ocurre al añadir una H al final de cada circuito.'
+      ) }}
     </p>
     <label class="exercise-control">
-      Circuit
+      {{ t('Circuit', 'Circuito') }}
       <select #circuitSelect (change)="selectedCircuit.set(circuitSelect.selectedIndex)">
         @for (option of circuits; track option.title) {
           <option>{{ option.title }}</option>
@@ -28,17 +32,28 @@
       </select>
     </label>
     @if (circuit(); as result) {
+      <div class="gate-sequence" aria-hidden="true">
+        <span>|0⟩</span>
+        @for (gate of result.gates; track $index) {
+          <span class="gate-wire"></span>
+          <span #gateElement class="circuit-gate">{{ gate }}</span>
+        }
+      </div>
       <div class="exercise-result" role="status">
         <p>
-          Amplitudes of |0⟩ and |1⟩:
-          <strong>{{ result.amplitudes[0] }}</strong> and <strong>{{ result.amplitudes[1] }}</strong>.
+          {{ t('Amplitudes of |0⟩ and |1⟩:', 'Amplitudes de |0⟩ y |1⟩:') }}
+          <strong>{{ result.amplitudes[0] }}</strong> {{ t('and', 'y') }} <strong>{{ result.amplitudes[1] }}</strong>.
         </p>
         <div class="probabilities">
-          <span>Measure 0</span>
-          <meter aria-hidden="true" min="0" max="100" [value]="result.probabilities[0]"></meter>
+          <span>{{ t('Measure 0', 'Medir 0') }}</span>
+          <span class="probability-track" aria-hidden="true">
+            <span class="probability-fill" [exerciseMotionValue]="result.probabilities[0] / 100"></span>
+          </span>
           <strong>{{ result.probabilities[0] }} %</strong>
-          <span>Measure 1</span>
-          <meter aria-hidden="true" min="0" max="100" [value]="result.probabilities[1]"></meter>
+          <span>{{ t('Measure 1', 'Medir 1') }}</span>
+          <span class="probability-track" aria-hidden="true">
+            <span class="probability-fill" [exerciseMotionValue]="result.probabilities[1] / 100"></span>
+          </span>
           <strong>{{ result.probabilities[1] }} %</strong>
         </div>
         <p>{{ result.explanation }}</p>
@@ -47,23 +62,23 @@
   </section>
 
   <section aria-labelledby="shor">
-    <h2 id="shor">Why this matters for cryptography</h2>
+    <h2 id="shor">{{ t('Why this matters for cryptography', 'Por qué importa en criptografía') }}</h2>
     <p>
-      In 1994, Peter Shor showed that a sufficiently powerful quantum computer could
-      factor integers and compute discrete logarithms efficiently. Factoring makes it
-      possible to recover RSA private keys. Discrete logarithms make it possible to recover
-      the exponents used in a Diffie–Hellman exchange.
+      {{ t(
+        'In 1994, Peter Shor showed that a sufficiently powerful quantum computer could factor integers and compute discrete logarithms efficiently. Factoring makes it possible to recover RSA private keys. Discrete logarithms make it possible to recover the exponents used in a Diffie–Hellman exchange.',
+        'En 1994, Peter Shor demostró que una computadora cuántica lo bastante potente podría factorizar enteros y calcular logaritmos discretos de forma eficiente. La factorización permite recuperar claves privadas de RSA. Los logaritmos discretos permiten recuperar los exponentes de un intercambio Diffie–Hellman.'
+      ) }}
     </p>
     <p>
-      The exercise shows how interference in a quantum circuit can reinforce certain
-      outcomes. Shor’s algorithm uses a more elaborate circuit to find information about
-      a period. NASA’s QuAIL laboratory studies quantum computing algorithms and
-      applications.
+      {{ t(
+        'The exercise shows how interference in a quantum circuit can reinforce certain outcomes. Shor’s algorithm uses a more elaborate circuit to find information about a period. NASA’s QuAIL laboratory studies quantum computing algorithms and applications.',
+        'El ejercicio muestra cómo la interferencia en un circuito cuántico puede reforzar ciertos resultados. El algoritmo de Shor usa un circuito más elaborado para obtener información sobre un período. El laboratorio QuAIL de la NASA estudia algoritmos y aplicaciones de la computación cuántica.'
+      ) }}
     </p>
   </section>
 
   <section class="references" aria-labelledby="quantum-sources">
-    <h2 id="quantum-sources">References</h2>
+    <h2 id="quantum-sources">{{ t('References', 'Referencias') }}</h2>
     <ul>
       <li>
         <a href="https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information/single-systems/quantum-information">

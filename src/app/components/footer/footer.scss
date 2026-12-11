@@ -12,8 +12,8 @@
     color: inherit;
     text-decoration: none;
 
-    &:hover,
-    &[aria-current='page'] {
+    &:not(.wordmark):hover,
+    &:not(.wordmark)[aria-current='page'] {
       text-decoration: underline;
       text-decoration-color: var(--gold-on-black);
     }

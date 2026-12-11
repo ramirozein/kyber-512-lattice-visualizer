@@ -1,7 +1,7 @@
 <figure>
   <svg #surface class="drawing" [class.grabbing]="drag()" viewBox="0 0 520 490"
        role="img"
-       aria-label="A quantum computer's open cryostat, with gold cooling plates and signal cables descending to the processor."
+       [attr.aria-label]="t('A quantum computer\'s open cryostat, with gold cooling plates and signal cables descending to the processor.', 'Criostato abierto de una computadora cuántica, con placas doradas de enfriamiento y cables de señal que descienden hasta el procesador.')"
        (pointerdown)="startDrag($event, surface)" (pointermove)="movePointer($event, surface)"
        (pointerup)="endDrag($event)" (pointercancel)="endDrag($event)"
        (lostpointercapture)="endDrag($event)" (pointerleave)="leaveSurface()">
@@ -22,6 +22,6 @@
     </g>
   </svg>
   <figcaption>
-    <span>Quantum computer <span class="separator" aria-hidden="true">/</span> Cryostat</span>
+    <span>{{ t('Quantum computer', 'Computadora cuántica') }} <span class="separator" aria-hidden="true">/</span> {{ t('Cryostat', 'Criostato') }}</span>
   </figcaption>
 </figure>

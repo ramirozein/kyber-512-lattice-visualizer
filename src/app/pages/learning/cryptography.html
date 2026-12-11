@@ -1,67 +1,98 @@
 <app-lesson-article [lesson]="lesson">
   <section aria-labelledby="shared-secret">
-    <h2 id="shared-secret">How to agree on a secret</h2>
+    <h2 id="shared-secret">{{ t('How to agree on a secret', 'Cómo acordar un secreto') }}</h2>
     <p>
-      With symmetric encryption, two people use the same secret key to protect and recover
-      messages. First they must agree on a key while communicating over a channel that others
-      can observe.
+      {{ t(
+        'With symmetric encryption, two people use the same secret key to protect and recover messages. First they must agree on a key while communicating over a channel that others can observe.',
+        'En el cifrado simétrico, dos personas usan la misma clave secreta para proteger y recuperar mensajes. Primero deben ponerse de acuerdo sobre una clave a través de un canal que otras personas pueden observar.'
+      ) }}
     </p>
     <p>
-      In 1976, Whitfield Diffie and Martin Hellman described a way to establish a shared secret
-      over a public channel. Each party computes a public value by raising a base to its
-      private exponent and taking the remainder. After exchanging those values, both get the
-      same result by applying their own exponent to the value they received.
+      {{ t(
+        'In 1976, Whitfield Diffie and Martin Hellman described a way to establish a shared secret over a public channel. Each party computes a public value by raising a base to its private exponent and taking the remainder. After exchanging those values, both get the same result by applying their own exponent to the value they received.',
+        'En 1976, Whitfield Diffie y Martin Hellman describieron una forma de establecer un secreto compartido a través de un canal público. Cada parte calcula un valor público al elevar una base a su exponente privado y tomar el residuo. Después de intercambiar esos valores, ambas obtienen el mismo resultado al aplicar su propio exponente al valor recibido.'
+      ) }}
     </p>
   </section>
 
   <section class="exercise" aria-labelledby="key-exchange">
-    <h2 id="key-exchange">Diffie–Hellman key exchange</h2>
+    <h2 id="key-exchange">{{ t('Diffie–Hellman key exchange', 'Intercambio de claves Diffie–Hellman') }}</h2>
     <p>
-      Alice and Bob agree on a base of 5 and a modulus of 23. Change either private exponent
-      and compare the two results. These small numbers make the arithmetic easy to follow.
+      {{ t(
+        'Alice and Bob agree on a base of 5 and a modulus of 23. Change either private exponent and compare the two results. These small numbers make the arithmetic easy to follow.',
+        'Alice y Bob acuerdan usar 5 como base y 23 como módulo. Cambia cualquiera de los exponentes privados y compara los resultados. Los números pequeños facilitan seguir las operaciones.'
+      ) }}
     </p>
     <div class="exercise-controls">
       <label class="exercise-control">
-        Alice's private exponent
+        <span class="exercise-control-label">
+          {{ t('Alice\'s private exponent', 'Exponente privado de Alice') }}
+          <span class="exercise-control-value" aria-hidden="true">{{ aliceExponent() }}</span>
+        </span>
         <input #alice type="range" min="1" max="21" [value]="aliceExponent()"
           (input)="aliceExponent.set(alice.valueAsNumber)" />
       </label>
       <label class="exercise-control">
-        Bob's private exponent
+        <span class="exercise-control-label">
+          {{ t('Bob\'s private exponent', 'Exponente privado de Bob') }}
+          <span class="exercise-control-value" aria-hidden="true">{{ bobExponent() }}</span>
+        </span>
         <input #bob type="range" min="1" max="21" [value]="bobExponent()"
           (input)="bobExponent.set(bob.valueAsNumber)" />
       </label>
     </div>
+    <div class="exchange-diagram" aria-hidden="true">
+      <span>Alice</span>
+      <div class="exchange-paths">
+        <div class="exchange-path">
+          <span class="exchange-value">{{ alicePublic() }}</span>
+          <span class="exchange-track">
+            <span #alicePacket class="exchange-packet"></span>
+          </span>
+        </div>
+        <div class="exchange-path">
+          <span class="exchange-value">{{ bobPublic() }}</span>
+          <span class="exchange-track exchange-track-reverse">
+            <span #bobPacket class="exchange-packet"></span>
+          </span>
+        </div>
+      </div>
+      <span>Bob</span>
+    </div>
     <div class="exercise-result" role="status">
       <p>
-        Alice publishes 5<sup>{{ aliceExponent() }}</sup> mod 23 = {{ alicePublic() }}.
-        Bob publishes 5<sup>{{ bobExponent() }}</sup> mod 23 = {{ bobPublic() }}.
+        {{ t('Alice publishes', 'Alice publica') }} 5<sup>{{ aliceExponent() }}</sup> mod 23 = {{ alicePublic() }}.
+        {{ t('Bob publishes', 'Bob publica') }} 5<sup>{{ bobExponent() }}</sup> mod 23 = {{ bobPublic() }}.
       </p>
       <p>
-        Alice computes {{ bobPublic() }}<sup>{{ aliceExponent() }}</sup> mod 23 = <strong>{{ aliceShared() }}</strong>.
-        Bob computes {{ alicePublic() }}<sup>{{ bobExponent() }}</sup> mod 23 = <strong>{{ bobShared() }}</strong>.
+        {{ t('Alice computes', 'Alice calcula') }} {{ bobPublic() }}<sup>{{ aliceExponent() }}</sup> mod 23 = <strong>{{ aliceShared() }}</strong>.
+        {{ t('Bob computes', 'Bob calcula') }} {{ alicePublic() }}<sup>{{ bobExponent() }}</sup> mod 23 = <strong>{{ bobShared() }}</strong>.
       </p>
     </div>
     <p>
-      The results match because both paths raise 5 to the product of the exponents.
-      In real communications, each party also needs to authenticate the other.
+      {{ t(
+        'The results match because both paths raise 5 to the product of the exponents. In real communications, each party also needs to authenticate the other.',
+        'Los resultados coinciden porque ambos procedimientos elevan 5 al producto de los exponentes. En una comunicación real, cada parte también debe autenticar a la otra.'
+      ) }}
     </p>
   </section>
 
   <section aria-labelledby="hard-problems">
-    <h2 id="hard-problems">Two problems that protect keys</h2>
+    <h2 id="hard-problems">{{ t('Two problems that protect keys', 'Dos problemas que protegen las claves') }}</h2>
     <p>
-      In Diffie–Hellman, recovering the private exponent from the public value is a
-      discrete logarithm problem. In RSA, the public-key system by Rivest, Shamir, and
-      Adleman, factoring the modulus lets you compute the private key. Multiplying 11 by 13
-      to get 143 is straightforward. Recovering the factors from the product becomes
-      difficult in practice with much larger, carefully chosen numbers.
+      {{ t(
+        'In Diffie–Hellman, recovering the private exponent from the public value is a discrete logarithm problem. In RSA, the public-key system by Rivest, Shamir, and Adleman, factoring the modulus lets you compute the private key. Multiplying 11 by 13 to get 143 is straightforward. Recovering the factors from the product becomes difficult in practice with much larger, carefully chosen numbers.',
+        'En Diffie–Hellman, recuperar el exponente privado a partir del valor público es un problema de logaritmo discreto. En RSA, el sistema de clave pública de Rivest, Shamir y Adleman, factorizar el módulo permite calcular la clave privada. Multiplicar 11 por 13 para obtener 143 es sencillo. Recuperar los factores a partir del producto se vuelve difícil en la práctica con números mucho más grandes y elegidos con cuidado.'
+      ) }}
     </p>
-    <p>What changes if a quantum computer can solve these problems efficiently?</p>
+    <p>{{ t(
+      'What changes if a quantum computer can solve these problems efficiently?',
+      '¿Qué cambia si una computadora cuántica puede resolver estos problemas de forma eficiente?'
+    ) }}</p>
   </section>
 
   <section class="references" aria-labelledby="crypto-sources">
-    <h2 id="crypto-sources">References</h2>
+    <h2 id="crypto-sources">{{ t('References', 'Referencias') }}</h2>
     <ul>
       <li>
         <a href="https://courses.csail.mit.edu/6.857/2021/files/L11-new-directions-in-cryptography">
@@ -70,7 +101,7 @@
       </li>
       <li>
         <a href="https://people.csail.mit.edu/rivest/pubs/RSA78.pdf">
-          Ronald Rivest, Adi Shamir, and Leonard Adleman,
+          {{ t('Ronald Rivest, Adi Shamir, and Leonard Adleman,', 'Ronald Rivest, Adi Shamir y Leonard Adleman,') }}
           <cite>A Method for Obtaining Digital Signatures and Public-Key Cryptosystems</cite> (1978)
         </a>
       </li>

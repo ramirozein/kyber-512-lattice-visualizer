@@ -1,8 +1,8 @@
 <header class="lab-header">
   <div class="page-width lab-header-content">
-    <a class="icon-label" routerLink="/">
+    <a class="icon-label" [routerLink]="link()">
       <svg lucideArrowLeft [size]="16" aria-hidden="true"></svg>
-      Home
+      {{ t('Home', 'Inicio') }}
     </a>
   </div>
 </header>
@@ -10,14 +10,14 @@
 <main class="page-width workspace">
   <section class="simulation" aria-labelledby="simulation-title">
     <h1 id="simulation-title" tabindex="-1">CRYSTALS-Kyber-512</h1>
-    <div class="controls" role="group" aria-label="Simulation controls">
-      <app-primary-button text="Full demo" (pressed)="run('demo')" [disabled]="!ready() || isRunning()" />
-      <app-secondary-button text="Generate keys" (pressed)="run('keygen')" [disabled]="!ready() || isRunning()" />
-      <app-secondary-button text="Encrypt bit" (pressed)="run('encaps')"
+    <div class="controls" role="group" [attr.aria-label]="t('Simulation controls', 'Controles de la simulación')">
+      <app-primary-button [text]="t('Full demo', 'Demostración completa')" (pressed)="run('demo')" [disabled]="!ready() || isRunning()" />
+      <app-secondary-button [text]="t('Generate keys', 'Generar claves')" (pressed)="run('keygen')" [disabled]="!ready() || isRunning()" />
+      <app-secondary-button [text]="t('Encrypt bit', 'Cifrar bit')" (pressed)="run('encaps')"
         [disabled]="!ready() || isRunning() || !hasKeys()" />
-      <app-secondary-button text="Recover bit" (pressed)="run('decaps')"
+      <app-secondary-button [text]="t('Recover bit', 'Recuperar bit')" (pressed)="run('decaps')"
         [disabled]="!ready() || isRunning() || !hasCipher()" />
-      <app-secondary-button text="Reset" (pressed)="reset()" [disabled]="!ready()" />
+      <app-secondary-button [text]="t('Reset', 'Reiniciar')" (pressed)="reset()" [disabled]="!ready()" />
     </div>
 
     <div class="status-panel" [class.mismatch]="currentState().mismatch">
@@ -25,29 +25,29 @@
         <span class="phase">{{ phaseNames[currentState().phase] }}</span>
         <p role="status">{{ currentState().subPhase }}</p>
       </div>
-      <mat-progress-bar aria-label="Phase progress" [value]="currentState().progress * 100" />
+      <mat-progress-bar [attr.aria-label]="t('Phase progress', 'Progreso de la fase')" [value]="currentState().progress * 100" />
     </div>
 
     <figure class="scene">
       <figcaption>
-        <h2 id="scene-title">Single-bit encryption</h2>
-        <p>The rings show the computed coefficients. The shared key spheres illustrate the KEM conceptually.</p>
-        <p id="camera-instructions">
-          Drag to rotate. Scroll or pinch to zoom. With the scene focused, use the arrow keys to pan,
-          Shift plus the arrow keys to rotate, and + or − to zoom.
+        <p id="camera-instructions" hidden>
+          {{ t(
+            'Drag to rotate. Scroll or pinch to zoom. With the scene focused, use the arrow keys to pan, Shift plus the arrow keys to rotate, and + or − to zoom.',
+            'Arrastra para girar. Desplaza la rueda o pellizca para acercar o alejar. Con la escena enfocada, usa las flechas para desplazar la vista, Mayús y las flechas para girar, y + o − para acercar o alejar.'
+          ) }}
         </p>
       </figcaption>
       <div #stage class="stage">
-        <canvas #canvas aria-label="Visualization of Kyber-512 polynomials and operations"
+        <canvas #canvas [attr.aria-label]="t('Visualization of Kyber-512 polynomials and operations', 'Visualización de polinomios y operaciones de Kyber-512')"
           aria-describedby="camera-instructions" [tabIndex]="ready() ? 0 : -1"
           (keydown)="zoomCamera($event)"></canvas>
       </div>
     </figure>
   </section>
 
-  <aside class="sidebar" aria-label="Simulation details">
+  <aside class="sidebar" [attr.aria-label]="t('Simulation details', 'Detalles de la simulación')">
     <section class="panel" aria-labelledby="legend-title">
-      <h2 id="legend-title">Legend</h2>
+      <h2 id="legend-title">{{ t('Legend', 'Leyenda') }}</h2>
       <ul class="legend">
         @for (entry of legend; track entry.symbol) {
           <li>
@@ -60,15 +60,15 @@
     </section>
 
     <section class="panel" aria-labelledby="parameters-title">
-      <h2 id="parameters-title">Parameters</h2>
+      <h2 id="parameters-title">{{ t('Parameters', 'Parámetros') }}</h2>
       <p class="parameters"><code>R<sub>q</sub> = ℤ<sub>q</sub>[X]/(X<sup>256</sup> + 1)</code></p>
       <p class="parameters"><code>q = 3329 · k = 2 · η₁ = 3 · η₂ = 2</code></p>
     </section>
 
     <section class="panel activity-log" aria-labelledby="activity-log-title">
       <div class="log-header">
-        <h2 id="activity-log-title">Activity log</h2>
-        <app-secondary-button text="Clear" (pressed)="clearLogs()" />
+        <h2 id="activity-log-title">{{ t('Activity log', 'Registro de actividad') }}</h2>
+        <app-secondary-button [text]="t('Clear', 'Borrar')" (pressed)="clearLogs()" />
       </div>
       <ol class="log-entries" tabindex="0" aria-labelledby="activity-log-title">
         @for (entry of log.logs(); track entry) {

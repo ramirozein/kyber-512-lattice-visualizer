@@ -2,6 +2,8 @@ services:
   angular:
     build:
       context: .
+      args:
+        SITE_ORIGIN: "${SITE_ORIGIN:-}"
     restart: unless-stopped
     environment:
       PORT: "${PORT:-3000}"

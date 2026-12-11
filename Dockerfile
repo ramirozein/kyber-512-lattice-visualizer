@@ -11,6 +11,9 @@ RUN bun install --frozen-lockfile
 COPY angular.json tsconfig.json tsconfig.app.json .postcssrc.json ./
 COPY src ./src
 COPY public ./public
+COPY scripts/build.mjs ./scripts/
+
+ARG SITE_ORIGIN
 
 RUN bun run build
 

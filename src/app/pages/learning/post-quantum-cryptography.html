@@ -1,57 +1,68 @@
 <app-lesson-article [lesson]="lesson">
   <section aria-labelledby="lwe">
-    <h2 id="lwe">Equations with a small error</h2>
+    <h2 id="lwe">{{ t('Equations with a small error', 'Ecuaciones con un error pequeño') }}</h2>
     <p>
-      In modular arithmetic, an equation can give you an exact clue about a secret value.
-      If each equation contains a small unknown error, the clue becomes approximate.
-      The <em>Learning With Errors</em> (LWE) problem, formulated by Oded Regev, asks how
-      to learn from many such equations.
+      {{ t(
+        'In modular arithmetic, an equation can give you an exact clue about a secret value. If each equation contains a small unknown error, the clue becomes approximate. The',
+        'En aritmética modular, una ecuación puede darte una pista exacta sobre un valor secreto. Si cada ecuación contiene un pequeño error desconocido, la pista es aproximada. El problema de'
+      ) }} <em>{{ t('Learning With Errors', 'aprendizaje con errores') }}</em> {{ t(
+        '(LWE) problem, formulated by Oded Regev, asks how to learn from many such equations.',
+        '(LWE), formulado por Oded Regev, plantea cómo aprender a partir de muchas ecuaciones de ese tipo.'
+      ) }}
     </p>
     <p>
-      Module-LWE is a structured variant that works with vectors of polynomials.
-      The security of ML-KEM is related to the difficulty of this problem.
+      {{ t(
+        'Module-LWE is a structured variant that works with vectors of polynomials. The security of ML-KEM is related to the difficulty of this problem.',
+        'Module-LWE es una variante estructurada que trabaja con vectores de polinomios. La seguridad de ML-KEM está relacionada con la dificultad de este problema.'
+      ) }}
     </p>
   </section>
 
   <section class="exercise" aria-labelledby="recover">
-    <h2 id="recover">How much noise can a bit tolerate?</h2>
+    <h2 id="recover">{{ t('How much noise can a bit tolerate?', '¿Cuánto ruido puede tolerar un bit?') }}</h2>
     <p>
-      In this rounding model, bit 0 is placed at position 0 and bit 1 at position 8.
-      Add noise and find the closest reference point by following the circle.
-      Try bit 0 with noise values of −1, +4, and +5.
+      {{ t(
+        'In this rounding model, bit 0 is placed at position 0 and bit 1 at position 8. Add noise and find the closest reference point by following the circle. Try bit 0 with noise values of −1, +4, and +5.',
+        'En este modelo de redondeo, el bit 0 se coloca en la posición 0 y el bit 1 en la posición 8. Añade ruido y recorre el círculo para encontrar el punto de referencia más cercano. Prueba con el bit 0 y valores de ruido de −1, +4 y +5.'
+      ) }}
     </p>
     <div class="exercise-with-wheel">
       <div class="modular-wheel" aria-hidden="true">
+        <span class="wheel-hand" [exerciseMotionValue]="shifted() * 360 / positions.length"></span>
         @for (position of positions; track position) {
           <span class="wheel-position" [style.--angle]="position * 360 / positions.length + 'deg'"
             [class.reference-point]="position === 0 || position === onePosition"
+            [class.sent-position]="position === encoded()"
             [class.selected]="position === received()">{{ position }}</span>
         }
       </div>
       <div class="wheel-controls">
         <div class="exercise-controls">
           <label class="exercise-control">
-            Sent bit
+            {{ t('Sent bit', 'Bit enviado') }}
             <select #bitSelect (change)="bit.set(bitSelect.selectedIndex)">
               <option>0</option>
               <option>1</option>
             </select>
           </label>
           <label class="exercise-control">
-            Noise (−6 to 6)
+            <span class="exercise-control-label">
+              {{ t('Noise (−6 to 6)', 'Ruido (de −6 a 6)') }}
+              <span class="exercise-control-value" aria-hidden="true">{{ noise() }}</span>
+            </span>
             <input #noiseInput type="range" min="-6" max="6" [value]="noise()"
               (input)="noise.set(noiseInput.valueAsNumber)" />
           </label>
         </div>
         <div class="exercise-result" role="status">
-          <p>{{ encoded() }} + ({{ noise() }}) ≡ <strong>{{ received() }}</strong> (modulo 16).</p>
-          <p>Distance to 0: {{ distanceToZero() }}. Distance to 8: {{ distanceToOne() }}.</p>
+          <p>{{ encoded() }} + ({{ noise() }}) ≡ <strong>{{ received() }}</strong> {{ t('(modulo 16).', '(módulo 16).') }}</p>
+          <p>{{ t('Distance to 0:', 'Distancia a 0:') }} {{ distanceToZero() }}. {{ t('Distance to 8:', 'Distancia a 8:') }} {{ distanceToOne() }}.</p>
           @if (recovered() === null) {
-            <p><strong>Ambiguous result.</strong> Both distances are equal.</p>
+            <p><strong>{{ t('Ambiguous result.', 'Resultado ambiguo.') }}</strong> {{ t('Both distances are equal.', 'Las dos distancias son iguales.') }}</p>
           } @else {
             <p>
-              Recovered bit: <strong>{{ recovered() }}</strong>.
-              {{ recovered() === bit() ? 'Matches the sent bit.' : 'Noise changed the result.' }}
+              {{ t('Recovered bit:', 'Bit recuperado:') }} <strong>{{ recovered() }}</strong>.
+              {{ recovered() === bit() ? t('Matches the sent bit.', 'Coincide con el bit enviado.') : t('Noise changed the result.', 'El ruido cambió el resultado.') }}
             </p>
           }
         </div>
@@ -60,22 +71,23 @@
   </section>
 
   <section aria-labelledby="ml-kem">
-    <h2 id="ml-kem">From CRYSTALS-Kyber to ML-KEM</h2>
+    <h2 id="ml-kem">{{ t('From CRYSTALS-Kyber to ML-KEM', 'De CRYSTALS-Kyber a ML-KEM') }}</h2>
     <p>
-      A key encapsulation mechanism (KEM) lets two parties establish a shared secret key over a
-      public channel. They can then use the key with a symmetric algorithm to protect
-      their messages.
+      {{ t(
+        'A key encapsulation mechanism (KEM) lets two parties establish a shared secret key over a public channel. They can then use the key with a symmetric algorithm to protect their messages.',
+        'Un mecanismo de encapsulación de claves (KEM) permite que dos partes establezcan una clave secreta compartida a través de un canal público. Después pueden usarla con un algoritmo simétrico para proteger sus mensajes.'
+      ) }}
     </p>
     <p>
-      NIST published ML-KEM, which is based on CRYSTALS-Kyber, in FIPS 203.
-      In the laboratory, you can see how a bit is encrypted and recovered using polynomials
-      with 256 coefficients modulo 3329. The shared key spheres represent the conceptual
-      step from that encryption to the KEM.
+      {{ t(
+        'NIST published ML-KEM, which is based on CRYSTALS-Kyber, in FIPS 203. In the laboratory, you can see how a bit is encrypted and recovered using polynomials with 256 coefficients modulo 3329. The shared key spheres represent the conceptual step from that encryption to the KEM.',
+        'El NIST publicó ML-KEM, basado en CRYSTALS-Kyber, en FIPS 203. En el laboratorio puedes ver cómo se cifra y recupera un bit con polinomios de 256 coeficientes módulo 3329. Las esferas de la clave compartida representan el paso conceptual entre ese cifrado y el KEM.'
+      ) }}
     </p>
   </section>
 
   <section class="references" aria-labelledby="pqc-sources">
-    <h2 id="pqc-sources">References</h2>
+    <h2 id="pqc-sources">{{ t('References', 'Referencias') }}</h2>
     <ul>
       <li>
         <a href="https://cims.nyu.edu/~regev/papers/qcrypto.pdf">
@@ -84,11 +96,11 @@
       </li>
       <li>
         <a href="https://pq-crystals.org/kyber/data/kyber-specification-round3-20210804.pdf">
-          CRYSTALS-Kyber team, <cite>Algorithm Specifications and Supporting Documentation</cite>
+          {{ t('CRYSTALS-Kyber team,', 'Equipo de CRYSTALS-Kyber,') }} <cite>Algorithm Specifications and Supporting Documentation</cite>
           (v3.02, 2021)
         </a>
         · Roberto Avanzi, Joppe Bos, Léo Ducas, Eike Kiltz, Tancrède Lepoint, Vadim Lyubashevsky,
-        John M. Schanck, Peter Schwabe, Gregor Seiler, and Damien Stehlé.
+        John M. Schanck, Peter Schwabe, Gregor Seiler, {{ t('and Damien Stehlé.', 'y Damien Stehlé.') }}
       </li>
       <li>
         <a href="https://csrc.nist.gov/pubs/fips/203/final">
