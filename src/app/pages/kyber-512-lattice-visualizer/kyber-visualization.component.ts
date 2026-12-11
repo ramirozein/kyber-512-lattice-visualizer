@@ -111,6 +111,14 @@ export class KyberVisualizationComponent implements AfterViewInit, OnDestroy {
     this.sceneService.zoomCamera(event.key !== '-');
   }
 
+  protected zoomCamera(event: KeyboardEvent): void {
+    if (!this.ready() || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key !== '+' && event.key !== '=' && event.key !== '-') return;
+
+    event.preventDefault();
+    this.sceneService.zoomCamera(event.key !== '-');
+  }
+
   async run(action: Action): Promise<void> {
     const scene = this.orchestrator;
     if (!scene || this.isRunning()) return;
