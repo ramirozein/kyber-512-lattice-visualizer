@@ -1,12 +1,22 @@
 import { RenderMode, ServerRoute } from '@angular/ssr';
-import { LEARNING_PATH } from './content/lesson-article/learning-path';
+import { routes } from './app.routes';
+import { SITE_LOCALES, sitePath } from './core/i18n/locale';
 
 export const serverRoutes: ServerRoute[] = [
-  { path: '', renderMode: RenderMode.Prerender },
-  ...LEARNING_PATH.map<ServerRoute>(({ path }) => ({ path, renderMode: RenderMode.Prerender })),
-  { path: 'kyber-512-lattice-visualizer', renderMode: RenderMode.Prerender },
-  { path: 'terms', renderMode: RenderMode.Prerender },
-  { path: 'privacy', renderMode: RenderMode.Prerender },
-  { path: '404', renderMode: RenderMode.Server, status: 404 },
-  { path: '**', renderMode: RenderMode.Server },
+  ...routes.flatMap(({ path: prefix, children = [] }) =>
+    children.flatMap(({ path, children: nested }) =>
+      (nested?.map(route => route.path) ?? [path])
+        .filter(path => path !== '404' && path !== '**')
+        .map<ServerRoute>(path => ({
+          path: [prefix, path].filter(Boolean).join('/'),
+          renderMode: RenderMode.Prerender,
+        })),
+    ),
+  ),
+  ...SITE_LOCALES.map<ServerRoute>(locale => ({
+    path: sitePath(locale, '404').slice(1),
+    renderMode: RenderMode.Server,
+    status: 404,
+  })),
+  { path: '**', renderMode: RenderMode.Server, status: 404 },
 ];

@@ -1,5 +1,6 @@
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { injectSitePath, injectTranslator } from '../../core/i18n/locale';
 
 @Component({
   selector: 'app-legal-document',
@@ -7,8 +8,8 @@ import { RouterLink } from '@angular/router';
   template: `
     <article class="page-width document" aria-labelledby="legal-title">
       <header>
-        <a routerLink="/">Back to home</a>
-        <p class="category">Legal</p>
+        <a [routerLink]="link()">{{ t('Back to home', 'Volver al inicio') }}</a>
+        <p class="category">{{ t('Legal', 'Información legal') }}</p>
         <h1 id="legal-title" tabindex="-1">{{ title() }}</h1>
       </header>
 
@@ -36,5 +37,7 @@ import { RouterLink } from '@angular/router';
   `,
 })
 export class LegalDocument {
+  protected readonly t = injectTranslator();
+  protected readonly link = injectSitePath();
   readonly title = input.required<string>();
 }

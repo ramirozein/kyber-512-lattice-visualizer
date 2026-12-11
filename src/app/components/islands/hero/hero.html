@@ -1,22 +1,24 @@
 <section class="hero" aria-labelledby="home-title">
   <div class="page-width hero-content">
     <div>
-      <h1 id="home-title" tabindex="-1">CRYSTALS-Kyber <em>in 3D</em></h1>
-      <p>How can two people establish a secret key over a public channel?
-        Follow a bit through polynomial operations to explore the mathematics behind Kyber.</p>
-      <app-primary-button text="Open laboratory" link="/kyber-512-lattice-visualizer" />
+      <h1 id="home-title" tabindex="-1">CRYSTALS-Kyber <em>{{ t('in 3D', 'en 3D') }}</em></h1>
+      <p>{{ t(
+        'How can two people establish a secret key over a public channel? Follow a bit through polynomial operations to explore the mathematics behind Kyber.',
+        '¿Cómo pueden dos personas establecer una clave secreta a través de un canal público? Sigue un bit a través de operaciones con polinomios para explorar las matemáticas de Kyber.'
+      ) }}</p>
+      <app-primary-button [text]="t('Open laboratory', 'Abrir laboratorio')" [link]="link('kyber-512-lattice-visualizer')" />
     </div>
     <app-quantum-computer />
     <figure class="equation">
-      <figcaption>Key generation · Kyber512</figcaption>
-      <div class="formula" role="math" aria-label="t equals A times s plus e">
+      <figcaption>{{ t('Key generation · Kyber512', 'Generación de claves · Kyber512') }}</figcaption>
+      <div class="formula" role="math" [attr.aria-label]="t('t equals A times s plus e', 't es igual a A por s más e')">
         <var>t</var> = <var>A</var> · <var>s</var> + <var>e</var>
       </div>
       <dl>
-        <div><dt><var>A</var></dt><dd>Public matrix</dd></div>
-        <div><dt><var>s</var></dt><dd>Secret vector</dd></div>
-        <div><dt><var>e</var></dt><dd>Small noise</dd></div>
-        <div><dt><var>t</var></dt><dd>Public vector</dd></div>
+        <div><dt><var>A</var></dt><dd>{{ t('Public matrix', 'Matriz pública') }}</dd></div>
+        <div><dt><var>s</var></dt><dd>{{ t('Secret vector', 'Vector secreto') }}</dd></div>
+        <div><dt><var>e</var></dt><dd>{{ t('Small noise', 'Ruido pequeño') }}</dd></div>
+        <div><dt><var>t</var></dt><dd>{{ t('Public vector', 'Vector público') }}</dd></div>
       </dl>
     </figure>
   </div>

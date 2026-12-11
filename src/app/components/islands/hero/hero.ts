@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { PrimaryButton } from '@components/ui/buttons/primary/primary-button';
 import { QuantumComputer } from './quantum-computer/quantum-computer';
+import { injectSitePath, injectTranslator } from '../../../core/i18n/locale';
 
 @Component({
   selector: 'app-hero',
@@ -8,4 +9,7 @@ import { QuantumComputer } from './quantum-computer/quantum-computer';
   templateUrl: './hero.html',
   styleUrl: './hero.scss',
 })
-export class Hero {}
+export class Hero {
+  protected readonly t = injectTranslator();
+  protected readonly link = injectSitePath();
+}

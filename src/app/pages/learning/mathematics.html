@@ -1,22 +1,33 @@
 <app-lesson-article [lesson]="lesson">
   <section aria-labelledby="congruences">
-    <h2 id="congruences">When numbers wrap around</h2>
+    <h2 id="congruences">{{ t('When numbers wrap around', 'Cuando los números vuelven al inicio') }}</h2>
     <p>
-      If you move forward 14 hours from noon on a 12-hour clock, the hour hand lands on 2.
-      Dividing 14 by 12 leaves a remainder of 2. We write
-      <strong>14 ≡ 2 (modulo 12)</strong> because the difference between the two numbers is a multiple of 12.
+      {{ t(
+        'If you move forward 14 hours from noon on a 12-hour clock, the hour hand lands on 2. Dividing 14 by 12 leaves a remainder of 2. We write',
+        'Si avanzas 14 horas desde el mediodía en un reloj de 12 horas, la manecilla llega al 2. Al dividir 14 entre 12 queda un residuo de 2. Escribimos'
+      ) }}
+      <strong>{{ t('14 ≡ 2 (modulo 12)', '14 ≡ 2 (módulo 12)') }}</strong> {{ t(
+        'because the difference between the two numbers is a multiple of 12.',
+        'porque la diferencia entre los dos números es un múltiplo de 12.'
+      ) }}
     </p>
     <p>
-      Congruences group numbers that land in the same position. Carl Friedrich Gauss
-      systematized their study in <cite>Disquisitiones arithmeticae</cite> in 1801.
+      {{ t(
+        'Congruences group numbers that land in the same position. Carl Friedrich Gauss systematized their study in',
+        'Las congruencias agrupan los números que llegan a la misma posición. Carl Friedrich Gauss sistematizó su estudio en'
+      ) }} <cite>Disquisitiones arithmeticae</cite> {{ t('in 1801.', 'en 1801.') }}
     </p>
   </section>
 
   <section class="exercise" aria-labelledby="clock-title">
-    <h2 id="clock-title">Try the modular clock</h2>
-    <p>Move the slider forward or backward from position 0. Where do you land if you go back one hour?</p>
+    <h2 id="clock-title">{{ t('Try the modular clock', 'Prueba el reloj modular') }}</h2>
+    <p>{{ t(
+      'Move the slider forward or backward from position 0. Where do you land if you go back one hour?',
+      'Mueve el control para avanzar o retroceder desde la posición 0. ¿A dónde llegas si retrocedes una hora?'
+    ) }}</p>
     <div class="exercise-with-wheel">
       <div class="modular-wheel" aria-hidden="true">
+        <span class="wheel-hand" [exerciseMotionValue]="value() * 30"></span>
         @for (hour of hours; track hour) {
           <span class="wheel-position" [style.--angle]="hour * 30 + 'deg'" [class.selected]="hour === residue()">
             {{ hour }}
@@ -25,52 +36,59 @@
       </div>
       <div class="wheel-controls">
         <label class="exercise-control">
-          Hours from position 0 (−24 to 24)
+          <span class="exercise-control-label">
+            {{ t('Hours from position 0 (−24 to 24)', 'Horas desde la posición 0 (de −24 a 24)') }}
+            <span class="exercise-control-value" aria-hidden="true">{{ value() }}</span>
+          </span>
           <input #hoursInput type="range" min="-24" max="24" [value]="value()"
             (input)="value.set(hoursInput.valueAsNumber)" />
         </label>
         <p class="exercise-result" role="status">
-          {{ value() }} ≡ {{ residue() }} (modulo 12).
-          The final position is <strong>{{ residue() }}</strong>.
+          {{ value() }} ≡ {{ residue() }} {{ t('(modulo 12).', '(módulo 12).') }}
+          {{ t('The final position is', 'La posición final es') }} <strong>{{ residue() }}</strong>.
         </p>
       </div>
     </div>
   </section>
 
   <section aria-labelledby="lattices">
-    <h2 id="lattices">From two vectors to a lattice</h2>
+    <h2 id="lattices">{{ t('From two vectors to a lattice', 'De dos vectores a una retícula') }}</h2>
     <p>
-      Imagine taking two kinds of steps from the origin. The vector (2, 0) moves two units
-      to the right, and (1, 1) moves one unit right and one up. Taking each step any whole number
-      of times in either direction generates the points of a lattice.
+      {{ t(
+        'Imagine taking two kinds of steps from the origin. The vector (2, 0) moves two units to the right, and (1, 1) moves one unit right and one up. Taking each step any whole number of times in either direction generates the points of a lattice.',
+        'Imagina dos tipos de pasos desde el origen. El vector (2, 0) avanza dos unidades a la derecha y (1, 1) avanza una a la derecha y una hacia arriba. Repetir cada paso un número entero de veces en cualquier sentido genera los puntos de una retícula.'
+      ) }}
     </p>
     <p>
-      For example, two steps of the first kind and one of the second give
-      <strong>2(2, 0) + 1(1, 1) = (5, 1)</strong>. In the Kyber512 visualizer, each coefficient
-      is reduced modulo 3329. For example, adding 2 to 3328 gives 1.
+      {{ t(
+        'For example, two steps of the first kind and one of the second give',
+        'Por ejemplo, dos pasos del primer tipo y uno del segundo dan'
+      ) }}
+      <strong>2(2, 0) + 1(1, 1) = (5, 1)</strong>. {{ t(
+        'In the Kyber512 visualizer, each coefficient is reduced modulo 3329. For example, adding 2 to 3328 gives 1.',
+        'En el visualizador de Kyber512, cada coeficiente se reduce módulo 3329. Por ejemplo, al sumar 2 a 3328 se obtiene 1.'
+      ) }}
     </p>
   </section>
 
   <section class="references" aria-labelledby="math-sources">
-    <h2 id="math-sources">References</h2>
+    <h2 id="math-sources">{{ t('References', 'Referencias') }}</h2>
     <ul>
       <li>
         <a href="https://edoc.hu-berlin.de/items/4a65bbe3-c434-4581-8d40-2c3b426d3cf2">
           Carl Friedrich Gauss, <cite>Disquisitiones arithmeticae</cite> (1801)
         </a>
-        · Digital edition from Humboldt University of Berlin.
+        · {{ t('Digital edition from Humboldt University of Berlin.', 'Edición digital de la Universidad Humboldt de Berlín.') }}
       </li>
       <li>
         <a href="https://cseweb.ucsd.edu/classes/sp07/cse206a/lec2.pdf">
           Daniele Micciancio, <cite>Lattices and Bases</cite>
         </a>
-        · Lecture notes from the University of California San Diego.
+        · {{ t(
+          'Lecture notes from the University of California San Diego.',
+          'Apuntes de la Universidad de California en San Diego.'
+        ) }}
       </li>
     </ul>
   </section>
-
-  <nav class="lesson-navigation" aria-label="Learning path">
-    <app-secondary-button text="Next" link="/cryptography" />
-  </nav>
-
 </app-lesson-article>

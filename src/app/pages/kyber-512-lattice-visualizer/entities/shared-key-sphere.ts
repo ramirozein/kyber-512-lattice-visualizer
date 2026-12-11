@@ -8,12 +8,12 @@ export class SharedKeySphere extends THREE.Group {
 
   private readonly RADIUS = 10;
 
-  constructor() {
+  constructor(label = 'K · conceptual') {
     super();
     this.createSphere();
     this.createRings();
     this.createGlow();
-    this.add(labelSprite('K · conceptual', 8, 20));
+    this.add(labelSprite(label, 8, 20));
   }
 
   private createSphere(): void {

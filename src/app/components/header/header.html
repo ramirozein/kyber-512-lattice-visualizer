@@ -1,14 +1,14 @@
 <header class="site-header">
   <mat-toolbar>
     <div class="page-width header-content" (keydown.escape)="closeMenu(menuToggle)">
-      <a class="wordmark icon-label" routerLink="/" (click)="closeMenu(menuToggle)">
+      <a class="wordmark icon-label" [routerLink]="link()" (click)="closeMenu(menuToggle)">
         Ciphermath
       </a>
       <button
         #menuToggle
         class="menu-toggle"
         type="button"
-        [attr.aria-label]="menuOpen() ? 'Close navigation' : 'Open navigation'"
+        [attr.aria-label]="menuOpen() ? t('Close navigation', 'Cerrar navegación') : t('Open navigation', 'Abrir navegación')"
         [attr.aria-expanded]="menuOpen()"
         aria-controls="main-navigation"
         (click)="menuOpen.set(!menuOpen())"
@@ -19,11 +19,11 @@
           <svg lucideMenu [size]="24" aria-hidden="true"></svg>
         }
       </button>
-      <nav id="main-navigation" aria-label="Main navigation" [class.open]="menuOpen()">
-        <a routerLink="/" fragment="foundations" (click)="closeMenu(menuToggle)">Foundations</a>
-        <a routerLink="/" fragment="project" (click)="closeMenu(menuToggle)">Project</a>
-        <a routerLink="/" fragment="references" (click)="closeMenu(menuToggle)">References</a>
-        <a routerLink="/kyber-512-lattice-visualizer" (click)="closeMenu(menuToggle)">Laboratory</a>
+      <nav id="main-navigation" [attr.aria-label]="t('Main navigation', 'Navegación principal')" [class.open]="menuOpen()">
+        <a [routerLink]="link()" fragment="foundations" (click)="closeMenu(menuToggle)">{{ t('Foundations', 'Fundamentos') }}</a>
+        <a [routerLink]="link()" fragment="project" (click)="closeMenu(menuToggle)">{{ t('Project', 'Proyecto') }}</a>
+        <a [routerLink]="link()" fragment="references" (click)="closeMenu(menuToggle)">{{ t('References', 'Referencias') }}</a>
+        <a [routerLink]="link('kyber-512-lattice-visualizer')" (click)="closeMenu(menuToggle)">{{ t('Laboratory', 'Laboratorio') }}</a>
       </nav>
     </div>
   </mat-toolbar>

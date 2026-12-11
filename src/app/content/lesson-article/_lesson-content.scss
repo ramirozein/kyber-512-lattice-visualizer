@@ -43,6 +43,20 @@
     font-weight: 600;
   }
 
+  .exercise-control-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+
+  .exercise-control-value {
+    min-inline-size: 2.5ch;
+    color: var(--mat-sys-primary);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
   input[type='range'] {
     accent-color: var(--mat-sys-primary);
     inline-size: 100%;
@@ -85,6 +99,36 @@
     background: var(--paper);
   }
 
+  .wheel-hand {
+    position: absolute;
+    inset: 0;
+    color: var(--mat-sys-primary);
+    rotate: calc(var(--exercise-animated-value, var(--exercise-value)) * 1deg);
+
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      background: currentColor;
+      border-radius: 1rem;
+    }
+
+    &::before {
+      top: 22%;
+      bottom: 50%;
+      inline-size: 3px;
+      translate: -50% 0;
+    }
+
+    &::after {
+      top: 50%;
+      inline-size: 0.5rem;
+      aspect-ratio: 1;
+      translate: -50% -50%;
+    }
+  }
+
   .wheel-position {
     position: absolute;
     inset-inline-start: calc(50% + 39% * sin(var(--angle)));
@@ -101,8 +145,15 @@
     }
 
     &.selected {
-      background: var(--blue);
+      border-radius: 0.25rem;
+      background: var(--mat-sys-primary);
+      color: var(--mat-sys-on-primary);
       font-weight: 600;
+    }
+
+    &.sent-position {
+      outline: 1px solid var(--mat-sys-primary);
+      outline-offset: 2px;
     }
   }
 
@@ -128,24 +179,123 @@
     gap: 0.5rem 0.75rem;
     font-variant-numeric: tabular-nums;
 
-    meter {
-      inline-size: 100%;
-      block-size: 0.75rem;
-      appearance: none;
+    .probability-track {
+      block-size: 0.5rem;
+      background: var(--paper-outline);
+    }
 
-      &::-webkit-meter-bar {
-        border: 0;
-        border-radius: 0;
-        background: var(--paper-outline);
-      }
+    .probability-fill {
+      display: block;
+      block-size: 100%;
+      background: var(--mat-sys-primary);
+      transform-origin: left center;
+      scale: var(--exercise-animated-value, var(--exercise-value)) 1;
+    }
+  }
 
-      &::-webkit-meter-optimum-value {
-        background: var(--mat-sys-primary);
-      }
+  .exchange-diagram {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: clamp(0.75rem, 3vw, 1.5rem);
+    padding: 0.5rem 0.875rem 0.875rem;
+    border: 1px solid var(--paper-outline);
+    background: var(--paper);
+    font-weight: 600;
+  }
 
-      &::-moz-meter-bar {
-        background: var(--mat-sys-primary);
-      }
+  .exchange-paths,
+  .exchange-path {
+    display: grid;
+  }
+
+  .exchange-paths {
+    gap: 0.375rem;
+  }
+
+  .exchange-value {
+    justify-self: center;
+    color: var(--mat-sys-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .exchange-track {
+    position: relative;
+    block-size: 2px;
+    background: var(--mat-sys-outline);
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      right: 0;
+      inline-size: 0.4375rem;
+      aspect-ratio: 1;
+      border-top: 2px solid var(--mat-sys-outline);
+      border-right: 2px solid var(--mat-sys-outline);
+      translate: 0 -50%;
+      rotate: 45deg;
+    }
+
+    &.exchange-track-reverse::after {
+      right: auto;
+      left: 0;
+      rotate: -135deg;
+    }
+  }
+
+  .exchange-packet {
+    position: absolute;
+    top: 50%;
+    z-index: 1;
+    inline-size: 0.625rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--mat-sys-primary);
+    translate: -50% -50%;
+    opacity: 0;
+  }
+
+  .gate-sequence {
+    display: flex;
+    align-items: center;
+    font-weight: 600;
+  }
+
+  .gate-wire {
+    flex: 0 1 1.5rem;
+    block-size: 2px;
+    background: var(--mat-sys-outline);
+  }
+
+  .gate-sequence > :first-child {
+    margin-inline-end: 0.5rem;
+  }
+
+  .circuit-gate {
+    display: grid;
+    place-items: center;
+    inline-size: 2.25rem;
+    aspect-ratio: 1;
+    border: 1px solid var(--mat-sys-primary);
+    border-radius: 0.25rem;
+    background: var(--paper-tint);
+    color: var(--mat-sys-primary);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wheel-hand,
+    .probabilities .probability-fill {
+      --exercise-animated-value: var(--exercise-value) !important;
+    }
+
+    .exchange-packet {
+      visibility: hidden;
+    }
+
+    .circuit-gate {
+      opacity: 1 !important;
+      transform: none !important;
     }
   }
 

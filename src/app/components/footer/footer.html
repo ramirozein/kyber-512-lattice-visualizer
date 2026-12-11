@@ -2,22 +2,22 @@
   <div class="page-width">
     <div class="footer-grid">
       <div class="footer-brand">
-        <a class="wordmark icon-label" routerLink="/">
-          <img ngSrc="images/ciphermath-logo.png" width="64" height="64" alt="" />
+        <a class="wordmark icon-label" [routerLink]="link()">
+          <img ngSrc="/images/ciphermath-logo.png" width="64" height="64" alt="" />
           Ciphermath
         </a>
         <p class="footer-message">
-          AI writes the code, but humans build the future.
-          <span class="footer-signature">— Sincerely, a human.</span>
+          {{ t('AI writes the code, but humans build the future.', 'La IA escribe el código, pero las personas construyen el futuro.') }}
+          <span class="footer-signature">{{ t('— Sincerely, a human.', '— Atentamente, un humano.') }}</span>
         </p>
       </div>
 
       <nav aria-labelledby="footer-learning">
-        <h2 id="footer-learning">Learning</h2>
+        <h2 id="footer-learning">{{ t('Learning', 'Aprendizaje') }}</h2>
         <ul>
           @for (lesson of lessons; track lesson.path) {
             <li>
-              <a [routerLink]="['/', lesson.path]" ariaCurrentWhenActive="page" routerLinkActive="active">
+              <a [routerLink]="link(lesson.path)" ariaCurrentWhenActive="page" routerLinkActive="active">
                 {{ lesson.title }}
               </a>
             </li>
@@ -26,21 +26,22 @@
       </nav>
 
       <nav aria-labelledby="footer-labs">
-        <h2 id="footer-labs">Laboratory</h2>
+        <h2 id="footer-labs">{{ t('Laboratory', 'Laboratorio') }}</h2>
         <ul>
-          <li><a routerLink="/kyber-512-lattice-visualizer">CRYSTALS-Kyber-512</a></li>
+          <li><a [routerLink]="link('kyber-512-lattice-visualizer')">CRYSTALS-Kyber-512</a></li>
         </ul>
       </nav>
     </div>
 
     <div class="footer-meta">
-      <span>Version {{ version }}</span>
-      <nav class="footer-legal" aria-label="Legal information">
-        <a routerLink="/terms" routerLinkActive="active" ariaCurrentWhenActive="page">Terms of use</a>
-        <a routerLink="/privacy" routerLinkActive="active" ariaCurrentWhenActive="page">Privacy</a>
+      <span>{{ t('Version', 'Versión') }} {{ version }}</span>
+      <nav class="footer-legal" [attr.aria-label]="t('Legal information', 'Información legal')">
+        <a [routerLink]="link('terms')" routerLinkActive="active" ariaCurrentWhenActive="page">{{ t('Terms of use', 'Términos de uso') }}</a>
+        <a [routerLink]="link('privacy')" routerLinkActive="active" ariaCurrentWhenActive="page">{{ t('Privacy', 'Privacidad') }}</a>
       </nav>
+      <app-language-switcher />
       <a class="footer-github icon-label" href="https://github.com/ramirozein/kyber-512-lattice-visualizer" target="_blank">
-        <img ngSrc="images/icons/github.svg" width="16" height="16" alt="" />
+        <img ngSrc="/images/icons/github.svg" width="16" height="16" alt="" />
         GitHub
       </a>
     </div>

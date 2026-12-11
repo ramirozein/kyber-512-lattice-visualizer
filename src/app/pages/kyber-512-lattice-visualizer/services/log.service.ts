@@ -1,4 +1,5 @@
 import { Injectable, signal, computed } from '@angular/core';
+import { injectTranslator } from '../../../core/i18n/locale';
 
 export interface LogEntry {
   timestamp: Date;
@@ -16,7 +17,7 @@ export class LogService {
   readonly logs = computed(() => this._logs());
 
   constructor() {
-    this.info('System initialized');
+    this.info(injectTranslator()('System initialized', 'Sistema inicializado'));
   }
 
   private addLog(message: string, type: LogEntry['type']): void {
